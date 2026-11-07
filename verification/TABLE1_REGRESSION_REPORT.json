@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "R": "R version 4.4.1 (2024-06-14 ucrt)",
+  "preselected_ids": [
+    2,
+    202,
+    402
+  ],
+  "scope": "T=400,jp=2,DGP1/2/3,rep=2; three archived-input fits, one regenerated-DGP fit; NOT all27 cells x200 fitting",
+  "original_worker_vs_main_complete_fit_identical": true,
+  "all_archived_input_hashes_verified": true,
+  "historical_checks": [
+    {
+      "job_id": 2,
+      "input_sha": "fdae463123e1d77939f86817d0dd1d30ae13fb6fe425834692d2e656b944732d",
+      "breaks": [
+        140,
+        262
+      ],
+      "same_breaks_and_tuning": true,
+      "raw_metric_differences": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "job_id": 202,
+      "input_sha": "29d3014212e8ef1c17d524f92e8c8d36b644e361b0849a56aff99a4546050685",
+      "breaks": [
+        97,
+        198,
+        292
+      ],
+      "same_breaks_and_tuning": true,
+      "raw_metric_differences": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "job_id": 402,
+      "input_sha": "674ee8a24708a485f2606ad40ff11428c105635ed6a31b1baa5fc6598ff2e8fb",
+      "breaks": [
+        94,
+        159,
+        231,
+        323
+      ],
+      "same_breaks_and_tuning": true,
+      "raw_metric_differences": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "historical_numeric_tolerance": 1e-8,
+  "generated_same_seed_breaks_and_tuning_equal": true,
+  "generated_vs_archived_criteria_differences": [
+    0,
+    0,
+    0,
+    1.942890293094024e-16,
+    2.220446049250313e-16,
+    8.326672684688674e-17
+  ],
+  "generated_data_byte_identical": false,
+  "invalid_input_retained_as_failed_attempt": true,
+  "empty_breaks_JSON_generation_hash_passed": true,
+  "final_exit_codes": {
+    "remaining_final": 0,
+    "generated_final": 0,
+    "original": 0,
+    "core": 0
+  },
+  "cache_reset_passed": true,
+  "RMSE_current": "current worker selected-coordinate mean replication roots with /K",
+  "RMSE_paper_formula_Rc": "full-vector regime error; sqrt(mean sum_i errors over Rc)); /K omitted; Rc convention explicit",
+  "limitations": [
+    "Three fixed repetitions cannot validate Monte Carlo averages of all5400 draws",
+    "Reusing archived inputs is regression validation, not independent statistical confirmation",
+    "Same-seed regenerated inputs differ at floating-point roundoff across runtime/BLAS",
+    "The original 4.1 conditional RMSE denominator is ambiguous; Rc is explicit here"
+  ],
+  "main_sha256": "763c6a69d6a3bd772d5350106beb4cfe4180a0dffce4d60fe6cca3bfbf9aef71",
+  "functions_sha256": "d5479c9e490de29327d2366ebcfffe7802b70eb4873a4ca770082ff899d6191e",
+  "runtime_tested_functions_sha256": "6b8ca6e726b32c4e7762cf7b7c921836598bf8f2b70deeb40cff675efb57164a",
+  "line_endings_normalization": {
+    "before_sha256": "6b8ca6e726b32c4e7762cf7b7c921836598bf8f2b70deeb40cff675efb57164a",
+    "published_sha256": "d5479c9e490de29327d2366ebcfffe7802b70eb4873a4ca770082ff899d6191e",
+    "crlf_lines_normalized": 306,
+    "parsed_expressions_identical": true,
+    "scope": "Line endings only; all dynamic tests refer to the byte hash before normalization; R expressions after normalization were rechecked identical."
+  }
+}

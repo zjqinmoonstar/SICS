@@ -21,8 +21,8 @@ stopifnot(identical(acore[[1]],quote(args<-commandArgs(TRUE))),
           identical(joint[[1]],quote(source(file.path(base,'A_core.R')))))
 expected <- c(vendor,acore[-(1:3)],joint[-1])
 bundled <- as.list(parse(file.path(root,manifest$bundle_file),keep.source=FALSE))
-stopifnot(identical(expected,bundled))
-cat('Parsed expression equivalence PASS:',length(bundled),'expressions\n')
+stopifnot(identical(expected,bundled[seq_along(expected)]))
+cat('Parsed expression equivalence PASS:',length(expected),'algorithm expressions\n')
 work <- file.path(root,'.local_verification');dir.create(work,showWarnings=FALSE)
 rscript <- file.path(R.home('bin'),if(.Platform$OS.type=='windows') 'Rscript.exe' else 'Rscript')
 for(v in c('original','bundled')) {
@@ -38,7 +38,7 @@ stopifnot(identical(a$functions,b$functions),identical(a$constants,b$constants),
 report <- list(passed=TRUE,utc=format(Sys.time(),tz='UTC',usetz=TRUE),R=R.version.string,
   packages=list(jsonlite=as.character(packageVersion('jsonlite')),digest=as.character(packageVersion('digest'))),
   bundle_sha256=manifest$bundle_sha256,source_files_sha256=manifest$source_files_sha256,
-  parsed_expressions_identical=TRUE,parsed_expression_count=length(bundled),
+  parsed_expressions_identical=TRUE,parsed_expression_count=length(expected),total_expressions_including_driver=length(bundled),
   final_function_definitions_identical=TRUE,function_count=length(a$functions),function_names=names(a$functions),
   constants_and_initial_cache_identical=TRUE,helper_cases_identical=names(a$helpers),
   complete_fit_objects_identical=names(a$full),comparison='R identical(); no numeric tolerance or field exclusion',

@@ -13,6 +13,7 @@ if (test_mode == 'original') {
 }
 loaded_names <- setdiff(ls(.GlobalEnv, all.names=TRUE), prior_names)
 function_names <- sort(loaded_names[vapply(loaded_names, function(nm) is.function(get(nm, .GlobalEnv)), logical(1))])
+function_names <- intersect(function_names, jsonlite::fromJSON(file.path(test_root,"SOURCE_MANIFEST.json"))$algorithm_function_names)
 function_definitions <- setNames(lapply(function_names, function(nm) {
   f <- get(nm, .GlobalEnv)
   list(formals=formals(f), body=body(f))

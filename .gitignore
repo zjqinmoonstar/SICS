@@ -1,0 +1,16 @@
+# Local verification objects and data must stay local.
+.local_verification/
+build_local.py
+*.rds
+*.RData
+*.rda
+.Rhistory
+.Rproj.user/
+inputs/
+data/
+results/
+*.log
+.env
+.env.*
+*.pem
+*.key

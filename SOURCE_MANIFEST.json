@@ -1,0 +1,23 @@
+{
+  "scope": "Frozen current Scheme A joint1SE core; not empirical Section 5 variants or historical nested-A workflows",
+  "source_package": "Major15_TABLE1_JOINT_handoff_20261103/package",
+  "source_files_sha256": {
+    "vendor_r06.R": "1255e8efe09a6cf6066156d824ad50a2f7a913a4e3c6e067560fd07b7b3f22ee",
+    "A_core.R": "99f6325ebd9e847578d501c3e77f1d853785370489df4adc02c5cdb9fb25b571",
+    "joint_core.R": "1ff6a8ff97a49f40cf9fab2f205ab430b3576b1e86f3d11b69a797dc0f6fb783"
+  },
+  "load_order": [
+    "vendor_r06.R",
+    "A_core.R",
+    "joint_core.R"
+  ],
+  "verified_against_20261107_frozen_core": "Major18_09_CURRENT_JOINT_20261107/frozen_core",
+  "bundle_file": "R/scheme_A.R",
+  "bundle_sha256": "c3b2c81dba27efead273e5c11a6895e4149ba57b423555e77e5e315a9303094c",
+  "transformations": [
+    "Remove commandArgs/base and file source loaders",
+    "Inline files in original load order",
+    "Retain library(jsonlite), mode, candidates_new and a fresh score_cache",
+    "Do not rewrite or prune any function definition; the final joint-CV fit_A overrides the older definition as before"
+  ]
+}

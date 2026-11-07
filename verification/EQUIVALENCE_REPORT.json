@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "utc": "2026-11-07 07:05:04 UTC",
+  "R": "R version 4.4.1 (2024-06-14 ucrt)",
+  "packages": {
+    "jsonlite": "2.0.0",
+    "digest": "0.6.37"
+  },
+  "bundle_sha256": "c3b2c81dba27efead273e5c11a6895e4149ba57b423555e77e5e315a9303094c",
+  "source_files_sha256": {
+    "vendor_r06.R": "1255e8efe09a6cf6066156d824ad50a2f7a913a4e3c6e067560fd07b7b3f22ee",
+    "A_core.R": "99f6325ebd9e847578d501c3e77f1d853785370489df4adc02c5cdb9fb25b571",
+    "joint_core.R": "1ff6a8ff97a49f40cf9fab2f205ab430b3576b1e86f3d11b69a797dc0f6fb783"
+  },
+  "parsed_expressions_identical": true,
+  "parsed_expression_count": 44,
+  "final_function_definitions_identical": true,
+  "function_count": 39,
+  "function_names": ["acc_fit", "acc_memo", "acc_parameters", "acc_predict", "acc_two_ic", "bc_fold", "bc_parts", "domains42", "final32", "fit_A", "fold30", "fold_loss", "folds42", "grid30", "lrs_candidates", "lrs_select_scores", "make_path", "match_count", "new_delete", "new_ols", "new_segment_rss", "new_sics", "new_two_ic", "path_rss", "penalty_domains42", "penalty_floor42", "pick30", "predict32", "prefix42", "prefix_fit", "ratio_count", "reference_cv", "screen30", "segment_fit32", "select_a1", "select_ch", "select_h", "select_joint", "stage30"],
+  "constants_and_initial_cache_identical": true,
+  "helper_cases_identical": ["ols", "intercept_only", "rank_failure", "sample_failure", "screening", "folds", "scan", "selection_ties", "ratio_fallback", "ratio_drop", "deletion", "illegal_h"],
+  "complete_fit_objects_identical": ["no_break_n200", "two_regimes_n250"],
+  "comparison": "R identical(); no numeric tolerance or field exclusion",
+  "populated_cache_keys_identical": true,
+  "original_runtime": {
+    "no_break_n200": {
+      "n": 200,
+      "p": 30,
+      "seed": 9321,
+      "d": 26,
+      "ah": 11,
+      "Ch": 1.5,
+      "a1": 2.5,
+      "a2": 1.75,
+      "breaks": [],
+      "candidates": 144,
+      "folds": 10,
+      "elapsed_seconds": 21.640000000000001
+    },
+    "two_regimes_n250": {
+      "n": 250,
+      "p": 32,
+      "seed": 9322,
+      "d": 23,
+      "ah": 10,
+      "Ch": 1.5,
+      "a1": 2.5,
+      "a2": [1.75, 1.75],
+      "breaks": 134,
+      "candidates": 240,
+      "folds": 10,
+      "elapsed_seconds": 27.589999999999996
+    }
+  },
+  "bundled_runtime": {
+    "no_break_n200": {
+      "n": 200,
+      "p": 30,
+      "seed": 9321,
+      "d": 26,
+      "ah": 11,
+      "Ch": 1.5,
+      "a1": 2.5,
+      "a2": 1.75,
+      "breaks": [],
+      "candidates": 144,
+      "folds": 10,
+      "elapsed_seconds": 21.859999999999999
+    },
+    "two_regimes_n250": {
+      "n": 250,
+      "p": 32,
+      "seed": 9322,
+      "d": 23,
+      "ah": 10,
+      "Ch": 1.5,
+      "a1": 2.5,
+      "a2": [1.75, 1.75],
+      "breaks": 134,
+      "candidates": 240,
+      "folds": 10,
+      "elapsed_seconds": 27.800000000000001
+    }
+  },
+  "limits": ["Two synthetic end-to-end regressions, not a rerun of all paper simulations", "Behavioral equivalence preserves existing statistical choices and limitations", "External CRAN dependencies jsonlite and digest remain required", "Only path/bootstrap/source loaders removed; function definition order preserved"]
+}

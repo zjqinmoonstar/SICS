@@ -44,11 +44,17 @@ draws=[]
 for _ in range(B//500):
  Z=rng.standard_normal((500,n)).T
  draws.extend(np.sqrt(n)*Z.mean(0)/np.sqrt(denom(Z)))
-t=np.sqrt(n)*X.mean(0)/np.sqrt(denom(X))
-ct=(np.array(draws)[:,None]<=t).sum(0)
+variance=denom(X)
+valid=np.isfinite(variance)&(variance>0)&np.any(X!=X[:1,:],axis=0)
+t=np.full(X.shape[1],np.nan)
+t[valid]=np.sqrt(n)*X.mean(0)[valid]/np.sqrt(variance[valid])
+valid &= np.isfinite(t)
+t[~valid]=np.nan
+ct=pd.array([pd.NA]*X.shape[1],dtype='Int64')
+ct[valid]=(np.array(draws)[:,None]<=t[valid]).sum(0)
 p=(ct+1)/(B+1)
 r5=pd.DataFrame(dict(comparison=list(loss),T_obs=t,lower_tail_count=ct,p_one_sided=p))
 
 args.output.mkdir(parents=True, exist_ok=True)
 r4.to_csv(args.output/'table4_rmae_x100.csv')
-r5.to_csv(args.output/'table5_hlz.csv', index=False)
+r5.to_csv(args.output/'table5_hlz.csv', index=False, na_rep='NA')

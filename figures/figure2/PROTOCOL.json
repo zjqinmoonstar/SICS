@@ -1,0 +1,36 @@
+{
+  "source": "C:\\Users\\86180\\OneDrive\\\u6587\u6863\\Working Folder\\2026-2027\\SICS\\Simulation and Examples\\Plot Section 2.1.R",
+  "source_sha256": "d03d15086a3f9eeb7afcf03d632356935ad86bacc9af8485c39b02ac013f44f5",
+  "generator": "verbatim original Plot Section2.1.R data-generation block",
+  "T": 600,
+  "p": 144,
+  "r_F": 42,
+  "true_breaks": [
+    120,
+    240,
+    360,
+    480
+  ],
+  "reps": 100,
+  "seed_first": 202611051,
+  "seed_last": 202611150,
+  "d": 21,
+  "h": 24,
+  "Ch": 2,
+  "rho": "sqrt(600)",
+  "eta": 0.6,
+  "path": "exhaust half-open U(S,2h), cap ceil(T/h)",
+  "IC1": true,
+  "IC2": true,
+  "purpose": "illustration, not independent validation; fixed settings, no CV; no zero padding",
+  "budget_reconciliation": {
+    "requested_manuscript_budget": "M_T unspecified; Assumption3(3) restored",
+    "illustration_caption_budget": 10,
+    "original_run_cap": 25,
+    "observed_actual_path_lengths": [
+      8,
+      9
+    ],
+    "reason_same_as_budget10": "Every path exhausts the admissible half-open neighborhood set before step 10; no result or ratio is altered."
+  }
+}

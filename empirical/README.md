@@ -1,0 +1,16 @@
+# Empirical replication
+
+Use the [September 2025 FRED-MD vintage](https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical-vintages-of-fred-md-2015-01-to-2025-12.zip) (member `FRED-MD_2025m09.csv`). The panel covers July 1962–December 2024 and uses retrospective interpolation for the two April 2020 gaps; this is not a live-vintage forecast exercise.
+
+```sh
+python -m pip install -r empirical/requirements.txt
+python empirical/prepare_panel.py /path/to/FRED-MD_2025m09.csv outputs/panel.csv
+python empirical/fit_ar1.py outputs/panel.csv outputs/ar1.csv
+python empirical/score_forecasts.py /path/to/paired_forecasts.csv outputs/scores
+```
+
+The scoring CSV has columns `method,rolling_origin,h,target,actual,prediction`. Supply Ours and the eleven manuscript benchmarks at all 408 common monthly origins (January 1990–December 2023) for each horizon. It outputs RMAE × 100 and HLZ one-sided p-values (50,000 draws, fixed seed). Scoring does not fit the models. `reproduce_tables45.py` is the archive-specific verification driver, not the portable scorer.
+
+Historical producer code is indexed by method: [Ours](ours/), [MS/TX](ms_tx/), [PCR/SW and rolling OLS](pcr_rw/), [FAR](far/), [adaptive group lasso](aglasso/). These scripts are frozen source, and some use original working directories or require inputs and packages beyond the portable utilities. The complete saved forecast matrix and large fit caches are not stored here.
+
+Ours uses the fixed 104-column dictionary. Widths 1/5/10 are used for screening; widths 5/10 for joint CV. Both CV and final fitting omit IC1. CV uses the historical 0.50 ratio configuration; final prediction retains the selected tuning and applies the 0.75 threshold with the no-break fallback. The response-variance-scaled stabilizer and regime-specific IC2 penalty follow the application settings. The final OLS has an intercept. The AGLASSO row uses eight groups, gamma = 1, a Moore–Penrose pilot, BIC, and direct no-intercept forecasts.

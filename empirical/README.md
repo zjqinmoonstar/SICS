@@ -1,6 +1,6 @@
 # Empirical replication
 
-Use the [September 2025 FRED-MD vintage](https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical-vintages-of-fred-md-2015-01-to-2025-12.zip) (member `FRED-MD_2025m09.csv`). The panel covers July 1962–December 2024 and uses retrospective interpolation for the two April 2020 gaps; this is not a live-vintage forecast exercise.
+Use the [September 2025 FRED-MD vintage](https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical-vintages-of-fred-md-2015-01-to-2025-12.zip) (member `FRED-MD_2025m09.csv`). The panel covers July 1962–December 2024 and uses retrospective interpolation for the two April 2020 gaps; this is not a live-vintage forecast exercise. To match the actual production input, code 5 is log level (the historical project rule, not the generic FRED-MD prescription); code 6 is log difference. Transformations are rounded to ten significant digits before interpolation. The rebuilt calendar, column order, and all 92,250 numeric cells matched the archived production calendar.
 
 ```sh
 python -m pip install -r empirical/requirements.txt
@@ -28,3 +28,7 @@ python empirical/score_forecasts.py empirical/replay/paired_forecasts.csv output
 `replay/paired_forecasts.csv` is the archived 14,688-row long-form forecast matrix, covering 12 methods, 408 origins and three horizons. It combines the historical verified rows other than AR(1), the current AR(1) intercept forecasts and the current gamma-1 coarse-grid AGLASSO forecasts. It contains published-study forecasts and realized CPI log differences, not the source FRED-MD predictor panel.
 
 The verifier checks the exact archived input hash, all 144 labeled printed RMAE cells, all 33 printed one-sided p-values, and the 33 integer lower-tail counts taken from the original historical/AR(1)/AGLASSO score bundles. It uses the independently defined portable scorer and the archived expected values. Optionally pass the manuscript TeX path to check the two table labels directly. This re-scores archived forecasts; it does not refit all 12 models.
+
+The compact calendar fingerprint can be checked with `python empirical/verify_calendar.py /path/to/FRED-MD_2025m09.csv`. The portable AR(1) entry point was also freshly refit at all 1,224 origin/horizon pairs; maximum absolute prediction difference to the saved forecasts was 1.01e-16.
+
+See [Ours replay](ours/README.md) for the archived tuning metadata and scripts to check model fitting from the reconstructed calendar.

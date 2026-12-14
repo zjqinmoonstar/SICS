@@ -1,0 +1,11 @@
+{
+  "raw_source_sha256": "334ddbc963dc55fb5dbeeb798cfa3916885b519d463ddb81066494d13dbb15d9",
+  "archived_r_calendar_file_sha256": "9519ccca3eb4174d7c51294971a555a7b8b08771541f5d865d7d6d8763e9ef64",
+  "numeric_values_shape": [
+    750,
+    123
+  ],
+  "columns_sha256": "b13feddabda19d5696b7d8450e816935322ce5c55a449fb05d8b519fc5c525bd",
+  "raw_month_sha256": "9b4035368ef05e244c077df8323cbec750016c6d796c6d199fef9f38f2130198",
+  "numeric_values_csv_parse_le_f64_sha256": "d9e4be888f28a25529ac769f7f0672f386601d34a91a820e238b6d6d59f4da61"
+}

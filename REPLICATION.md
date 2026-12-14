@@ -18,4 +18,4 @@
 | C.13 (simulation) | [Tuning notes](appendix/TUNING.md); this subsection is a specification, not a separate simulation. |
 | C.14 | [Intercept/slope mechanism designs](appendix/c14/). |
 
-Historical sources may use a fixed search cap of 10 instead of the current Algorithm 2 cap. The archived C.12 Design S uses two independent stationary blocks, not one jointly correlated block as described in the manuscript. The historical leave-one-out screening, path truncation, and estimator settings are not silently replaced with the current specification.
+Historical sources may use a fixed search cap of 10 instead of the current Algorithm 2 cap. The archived [C.12 Design S](appendix/c12/README.md) uses two independent stationary blocks, not one jointly correlated block as described in the manuscript. The historical leave-one-out screening, path truncation, and estimator settings are not silently replaced with the current specification.

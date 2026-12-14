@@ -17,12 +17,14 @@ def prepare(source):
     dates = pd.to_datetime(data.iloc[:, 0], format="%m/%d/%Y", errors="coerce")
     data = data.loc[dates.notna(), codes.index].copy()
     data.index = pd.DatetimeIndex(dates.dropna(), name="raw_month")
+    # Archive convention: codes 4 and 5 both used log levels. This intentionally
+    # does not implement the generic FRED-MD tcode-5 recommendation.
     transformed = {}
     for col, code in codes.items():
         v = pd.to_numeric(data[col], errors="coerce")
         if code in (4, 5, 6):
             v = np.log(v.where(v > 0))
-        if code in (3, 5, 6):
+        if code in (3, 6):
             v = v.diff()
         transformed[col] = v
     frame = pd.DataFrame(transformed).loc["1962-07-01":"2024-12-01"].copy()
@@ -32,8 +34,12 @@ def prepare(source):
             for i, j in zip(*np.where(frame.isna()))}
     if gaps != {("2020-04-01", "CP3Mx"), ("2020-04-01", "COMPAPFFx")}:
         raise ValueError(f"Unexpected gaps: {gaps}")
+    # The archived pre-interpolation panel was rounded to ten significant digits.
+    frame = frame.apply(lambda col: col.map(
+        lambda value: float(f'{value:.10g}') if pd.notna(value) else value))
     for name in ("CP3Mx", "COMPAPFFx"):
         frame[name] = frame[name].interpolate(method="linear")
+    frame.insert(0, "month_id", frame.index.year * 12 + frame.index.month - 1)
     frame["TARGET_Y"] = frame.CPIAUCSL
     return frame
 

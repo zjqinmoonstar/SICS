@@ -1,0 +1,7 @@
+# Archived C.12 Design S and manuscript specification
+
+The uploaded Design S results are from the historical design, not a run of a newly defined jointly correlated 60-dimensional stationary process. In the historical order, the 72 columns are `(z36, w12, z+24)`. The two stationary AR(.3) blocks are independent of each other, with within-block Toeplitz correlation parameter 0.45 and innovation scaling as in the generator. The appended block has zero coefficients. The archived active positions 37 and 41 are w1 and w5. Reordering to put all stationary columns first changes these indices to 61 and 65 but does not turn the two independent blocks into one Toeplitz block.
+
+`archived_design_s_sics_comparison.csv` is extracted from the independent corrected-gate audit, 200 attempts per arm, with the same 2h > d+1 feasibility rule in both arms. The PCE counts match the reported SICS/no-SICS table: 199/200 (0.995) and 45/200 (0.225). The historical append generator is preserved in `historical_design_s/new_engine.R` to document actual column order, draw order, seeds and burn-in. It accesses original paired binary inputs and the historical source hierarchy, not included with this excerpt. These results do not verify the alternative joint-covariance DGP.
+
+To reconcile the paper and code, either describe the original two-block design and its indexing clearly, or rerun the affected Table C.12 comparisons under a genuinely joint 60-dimensional layout. No manuscript was altered, and no old results have been relabeled as a new DGP.

@@ -15,3 +15,6 @@ results/
 *.pem
 *.key
 outputs/
+
+__pycache__/
+*.pyc

@@ -13,7 +13,7 @@
 | C.3–C.4 | [Pooled and block screening](appendix/c03/); [correlated predictors and inactive substitutes](appendix/c04/). |
 | C.5–C.6 | [Additional Table 1 metrics](appendix/c05/); [innovation endogeneity](appendix/c06/). Runtime and peak memory require measurement. |
 | C.7–C.8 | [Local break-date refinement](appendix/c07/); [response-scale and variance-normalized variants](appendix/c08/). For C.8, the bundled paired supports reproduce all 18 displayed cells. |
-| C.9–C.10 | [Volatility/misspecification](appendix/c09/); [expanded designs](appendix/c10/). Archived a1 grids are 1:10 and seq(0.5,10,0.5), respectively. |
+| C.9–C.10 | [Volatility/misspecification](appendix/c09/); [expanded designs](appendix/c10/). Archived a1 grids are 1:10 and seq(0.5,10,0.5), respectively. C.10 includes exact historical configurations and saved metrics for all 14 displayed columns, with the Design 1 rounding exception documented. |
 | C.11–C.12 | [Competitor comparisons](appendix/c11/); [ablation and oracle runs](appendix/c12/). External comparison dependencies are not bundled. |
 | C.13 (simulation) | [Tuning notes](appendix/TUNING.md); this subsection is a specification, not a separate simulation. |
 | C.14 | [Intercept/slope mechanism designs](appendix/c14/). |

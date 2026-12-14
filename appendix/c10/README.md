@@ -1,0 +1,9 @@
+# C.10: expanded simulation designs
+
+Run `python appendix/c10/verify_reported_table.py`. Optionally pass the manuscript TeX to verify its printed cells in `tab:r1_major16_current`. The replication inputs for the **table scorer** are the 2,800 audited per-replication metric rows and 14 exact historical configurations. CR, PCE and HD are averages on their proper denominators; RMSE is the square root of the mean full-coefficient regime SSE among replications with the correct break count. The 13 originally tabulated columns use round 2 except designs 10–12 (round 6). No simulated model was refit to assemble this replay.
+
+**Design 14:** source case 21, round 1 (`equal_m3_T600_adjust01`), 200 attempts, regular jump with no jump multiplier applied, break dates 151, 301, 451. Three breaks equal floor(0.5 log(600)); these runs do not validate that growth rule at other sample sizes. They are not the later log(T) experiment. All four printed cells match: CR 100.00%, PCE 75.0%, HD 12.12, RMSE 0.7.
+
+**Rounding exception, Design 1:** the exact conditional RMSE from 190 replications is 0.6495781532936971. Direct rounding to one decimal gives 0.6, whereas the current manuscript prints 0.7, consistent with rounding the archived intermediate display 0.650. The verifier explicitly reports this discrepancy and confirms the other 55 cells without an exception.
+
+The frozen fitting sources match the historical campaign bytes. The optional small runner `fit_one.R` regenerates one independent replicate from its exact recorded seed and config without the original AutoDL execution/acknowledgment infrastructure. It does not overwrite the archived records. `Q_case19.rds` is only the verified 20 by 10 deterministic loading basis required by the archived dense-cointegration generator, not fitted output.

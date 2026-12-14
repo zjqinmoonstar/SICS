@@ -1,0 +1,23 @@
+{
+  "current_manuscript_asset_sha256": {
+    "sis_paired_nov24.png": "bb0cb085c6fbf49d46bdc5e27c4a11583a4ca2798789e2dc7753d346f7ec16a1",
+    "breaks_plot_150_nov24.png": "2f9cd4fd54920612fc72fe9ed0c916d858a57bba7fecd9ed07cb2ac88c704bf6",
+    "vs_150_nov24.png": "829e3ecbb2ed939608c5b706b74cd583457422522a38604e88c008d7dc404a02",
+    "figtx1_current_joint.png": "a512cc73661f900ff0a0a1d0623ad8d9823d71aa9c6890896165a409aaa9a7c7",
+    "figtx2_current_joint.png": "c609e7e186c25cc46327d818b042096409b6a403aa82caef5c8b2c35cf3e822e",
+    "rssr_plot_search_steps.png": "4c95fc9788f89b26d16433a8fe8265eb124726e9431f14d5eb115a74b9ff4ebb"
+  },
+  "table2_pce_and_mcse_cells_verified": 120,
+  "inputs_sha256": {
+    "figures/figure1/figure1_scores.csv": "b23d373b37179e7b5221cbb30d2fa5ad91e8fc9fda58f0f23a9bc7dbd3552e91",
+    "figures/figure2/FIG2_RESULTS_original.json": "6c35a55ba7f4872d0f25da7a0157625ac706bbf3033c36136a896113cfa014dd",
+    "figures/figure4/breaks.csv": "0d5720973f57e6624e5af93905d035ac964ba3d975001524d9374d0ff9971a79",
+    "figures/figure4/selected.csv": "23c35438deaced2630459f2ac67a685c42e98ecf3fcb41001270c1cc227045b8",
+    "figures/figure5/current_figure5_data.csv": "ac8a9d4a9852d4b312f0cca61c7ce451b29eb005f63e444fb433673e23ca9e8d"
+  },
+  "redraw_byte_identical_on_test_host": {
+    "figure2.png": true,
+    "figtx1_current_joint.png": true,
+    "figtx2_current_joint.png": true
+  }
+}

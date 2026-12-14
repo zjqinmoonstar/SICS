@@ -1,9 +1,11 @@
-.libPaths(c("C:/Users/86180/AppData/Local/R/win-library/4.4",.libPaths()));library(jsonlite)
-base<-".";eta<-.6
-res<-fromJSON(file.path(base,"FIG2_RESULTS_original.json"),simplifyVector=FALSE)
+args <- commandArgs(TRUE)
+stopifnot(length(args)==2L)
+suppressPackageStartupMessages(library(jsonlite))
+base <- dirname(args[1]); eta <- .6
+res<-fromJSON(args[1],simplifyVector=FALSE)
 good<-Filter(function(x)isTRUE(x$ok),res);stopifnot(length(good)>0)
 K<-max(vapply(good,function(x)x$M,numeric(1)));vals<-lapply(2:K,function(k)unlist(lapply(good,function(x)if(x$M>=k)x$ratios[k-1]else numeric())))
-png(file.path(base,'rssr_plot_search_steps.png'),width=1428,height=954,res=192)
+png(args[2],width=1428,height=954,res=192)
 par(mar=c(4,4,3,1),font.lab=2)
 boxplot(vals,col='lightblue',lwd=1.5,main='Boxplot of Stabilized RSS Ratios',xlab='RCRS search step (k)',ylab='RSS ratios',names=2:K,whisklty=1,staplelty=0,outline=FALSE)
 abline(h=eta,lty=2,col='red');legend('topright',legend=expression(eta==0.6),lty=2,col='red',bty='n')

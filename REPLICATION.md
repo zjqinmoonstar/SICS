@@ -7,12 +7,12 @@
 | Table 1 | [Scheme A quick start](README.md); [archived producer](simulation/table1/). See the [RMSE note](docs/scheme-a.md). |
 | Tables 2–3 | [TX comparison](simulation/table2/) and [MS comparison](simulation/table3/), archived sources; external comparison dependencies are not redistributed. |
 | Tables 4–5; Appendix B; C.13 (empirical) and C.15 | [Empirical guide](empirical/README.md). Public input can be downloaded separately. Bundled forecasts and a verifier reproduce the exact Tables 4–5 scores (not end-to-end model fitting). |
-| Figures 1–6 | [Figure scripts](figures/). Figure 6 takes the official vintage directly. The other scripts may require intermediate inputs; Figure 3 is TikZ. |
+| Figures 1–6 | [Figure scripts](figures/). Figure 6 takes the official vintage directly. Frozen plotting inputs are bundled for Figures 1, 2, 4 and 5; Figure 3 is TikZ. |
 | C.1 | [Original, generalized-inverse, and ridge screening](appendix/c01/). |
 | C.2 | QR implementation is documented in the manuscript; reuse the SICS screening code for single-pass timing. Historical timings are machine-specific. |
 | C.3–C.4 | [Pooled and block screening](appendix/c03/); [correlated predictors and inactive substitutes](appendix/c04/). |
 | C.5–C.6 | [Additional Table 1 metrics](appendix/c05/); [innovation endogeneity](appendix/c06/). Runtime and peak memory require measurement. |
-| C.7–C.8 | [Local break-date refinement](appendix/c07/); [response-scale and variance-normalized variants](appendix/c08/). |
+| C.7–C.8 | [Local break-date refinement](appendix/c07/); [response-scale and variance-normalized variants](appendix/c08/). For C.8, the bundled paired supports reproduce all 18 displayed cells. |
 | C.9–C.10 | [Volatility/misspecification](appendix/c09/); [expanded designs](appendix/c10/). Archived a1 grids are 1:10 and seq(0.5,10,0.5), respectively. |
 | C.11–C.12 | [Competitor comparisons](appendix/c11/); [ablation and oracle runs](appendix/c12/). External comparison dependencies are not bundled. |
 | C.13 (simulation) | [Tuning notes](appendix/TUNING.md); this subsection is a specification, not a separate simulation. |

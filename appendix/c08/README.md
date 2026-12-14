@@ -1,0 +1,7 @@
+# C.8: paired response-scale experiment
+
+Run `python appendix/c08/verify_table15.py` from the repository root (Python 3.10 or newer). Optionally pass the manuscript source to validate its table label `tab:r1_major15_scale` directly.
+
+The 600 paired records cover three scales at 200 replications each, T = 500. Each row preserves the seed, matching input SHA-256, true supports and the two fitted sets of break dates and per-regime supports. They were extracted from the accepted original job JSON files and the archived variance-normalized metric job JSONs. Pair identity was checked against the frozen input hashes. The replay derives PCE and symmetric Hausdorff distance from the selected breaks; HD is averaged over finite cases (198/200 at scale 0.6 for both arms, 200/200 otherwise). FDP weights each support comparison by the overlap of fitted and true regimes. All 18 manuscript cells were checked.
+
+The archived normalized runner, input IDs and scientific protocol are under `normalized/`. Its recorded input hashes reference the original, separately stored serialized DGP inputs; `paired_supports.json` is sufficient for table verification, not for rebuilding or refitting those serialized inputs. The frozen cap and thresholds are preserved, rather than silently substituted with those in the current pseudocode. This is replay of the reported 500-sample experiment, not the preliminary 400- or 600-sample variants.

@@ -6,7 +6,7 @@
 |---|---|
 | Table 1 | [Scheme A quick start](README.md); [archived producer](simulation/table1/). See the [RMSE note](docs/scheme-a.md). |
 | Tables 2–3 | [TX comparison](simulation/table2/) and [MS comparison](simulation/table3/), archived sources; external comparison dependencies are not redistributed. |
-| Tables 4–5; Appendix B; C.13 (empirical) and C.15 | [Empirical guide](empirical/README.md). Public input can be downloaded separately; scoring from a forecast CSV is not end-to-end forecasting. |
+| Tables 4–5; Appendix B; C.13 (empirical) and C.15 | [Empirical guide](empirical/README.md). Public input can be downloaded separately. Bundled forecasts and a verifier reproduce the exact Tables 4–5 scores (not end-to-end model fitting). |
 | Figures 1–6 | [Figure scripts](figures/). Figure 6 takes the official vintage directly. The other scripts may require intermediate inputs; Figure 3 is TikZ. |
 | C.1 | [Original, generalized-inverse, and ridge screening](appendix/c01/). |
 | C.2 | QR implementation is documented in the manuscript; reuse the SICS screening code for single-pass timing. Historical timings are machine-specific. |

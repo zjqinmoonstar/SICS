@@ -11,6 +11,20 @@ python empirical/score_forecasts.py /path/to/paired_forecasts.csv outputs/scores
 
 The scoring CSV has columns `method,rolling_origin,h,target,actual,prediction`. Supply Ours and the eleven manuscript benchmarks at all 408 common monthly origins (January 1990–December 2023) for each horizon. It outputs RMAE × 100 and HLZ one-sided p-values (50,000 draws, fixed seed). Scoring does not fit the models. `reproduce_tables45.py` is the archive-specific verification driver, not the portable scorer.
 
-Historical producer code is indexed by method: [Ours](ours/), [MS/TX](ms_tx/), [PCR/SW and rolling OLS](pcr_rw/), [FAR](far/), [adaptive group lasso](aglasso/). These scripts are frozen source, and some use original working directories or require inputs and packages beyond the portable utilities. The complete saved forecast matrix and large fit caches are not stored here.
+Historical producer code is indexed by method: [Ours](ours/), [MS/TX](ms_tx/), [PCR/SW and rolling OLS](pcr_rw/), [FAR](far/), [adaptive group lasso](aglasso/). These scripts are frozen source, and some use original working directories or require inputs and packages beyond the portable utilities. The frozen forecast matrix is bundled below for scoring replay. Large fit caches, machine-specific launch infrastructure, and some third-party refit dependencies are not bundled.
 
 Ours uses the fixed 104-column dictionary. Widths 1/5/10 are used for screening; widths 5/10 for joint CV. Both CV and final fitting omit IC1. CV uses the historical 0.50 ratio configuration; final prediction retains the selected tuning and applies the 0.75 threshold with the no-break fallback. The response-variance-scaled stabilizer and regime-specific IC2 penalty follow the application settings. The final OLS has an intercept. The AGLASSO row uses eight groups, gamma = 1, a Moore–Penrose pilot, BIC, and direct no-intercept forecasts.
+
+## Replay the published Tables 4–5 from frozen model forecasts
+
+Use CPython 3.12 x86-64 (verified with 3.12.7 and the NumPy/pandas/SciPy versions in `requirements.txt`). Keep assertions enabled.
+
+```sh
+python -m pip install -r empirical/requirements.txt
+python empirical/verify_frozen_tables45.py
+python empirical/score_forecasts.py empirical/replay/paired_forecasts.csv outputs/scores
+```
+
+`replay/paired_forecasts.csv` is the archived 14,688-row long-form forecast matrix, covering 12 methods, 408 origins and three horizons. It combines the historical verified rows other than AR(1), the current AR(1) intercept forecasts and the current gamma-1 coarse-grid AGLASSO forecasts. It contains published-study forecasts and realized CPI log differences, not the source FRED-MD predictor panel.
+
+The verifier checks the exact archived input hash, all 144 labeled printed RMAE cells, all 33 printed one-sided p-values, and the 33 integer lower-tail counts taken from the original historical/AR(1)/AGLASSO score bundles. It uses the independently defined portable scorer and the archived expected values. Optionally pass the manuscript TeX path to check the two table labels directly. This re-scores archived forecasts; it does not refit all 12 models.

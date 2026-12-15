@@ -1,5 +1,7 @@
 # Empirical replication
 
+There are three distinct tasks: **prepare** the historical predictor panel, **fit** a model from that panel, or **replay** Tables 4–5 from the bundled forecasts. For a quick reproducibility check, start with the frozen-forecast replay below; it does not require downloading the raw FRED-MD vintage or refitting any model.
+
 Use the [September 2025 FRED-MD vintage](https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical-vintages-of-fred-md-2015-01-to-2025-12.zip) (member `FRED-MD_2025m09.csv`). The panel covers July 1962–December 2024 and uses retrospective interpolation for the two April 2020 gaps; this is not a live-vintage forecast exercise. To match the actual production input, code 5 is log level (the historical project rule, not the generic FRED-MD prescription); code 6 is log difference. Transformations are rounded to ten significant digits before interpolation. The rebuilt calendar, column order, and all 92,250 numeric cells matched the archived production calendar.
 
 ```sh
@@ -8,6 +10,8 @@ python empirical/prepare_panel.py /path/to/FRED-MD_2025m09.csv outputs/panel.csv
 python empirical/fit_ar1.py outputs/panel.csv outputs/ar1.csv
 python empirical/score_forecasts.py /path/to/paired_forecasts.csv outputs/scores
 ```
+
+Table 4 groups results by **forecast-origin year**, not target year. For the December 2023 origin, horizons 2 and 3 use January and February 2024 targets. The scorer preserves these origin groups.
 
 The scoring CSV has columns `method,rolling_origin,h,target,actual,prediction`. Supply Ours and the eleven manuscript benchmarks at all 408 common monthly origins (January 1990–December 2023) for each horizon. It outputs RMAE × 100 and HLZ one-sided p-values (50,000 draws, fixed seed). Scoring does not fit the models. `reproduce_tables45.py` is the archive-specific verification driver, not the portable scorer.
 

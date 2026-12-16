@@ -1,0 +1,61 @@
+{
+  "section": "C.1",
+  "sample_size": 400,
+  "dimensions_below_T": [
+    160,
+    380,
+    390,
+    398
+  ],
+  "dimensions_above_T": [
+    402,
+    410,
+    450,
+    500
+  ],
+  "paired_replications_per_dimension": 200,
+  "seed_rule": "2009150200 + replication (1 through 200)",
+  "screened_size": 24,
+  "true_support_size": 12,
+  "common_trends": 30,
+  "ridge": [
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1
+  ],
+  "runner": "Rscript appendix/c01/formal/run.R P REPLICATION OUT_DIR [ARCHIVED_INPUT_RDS]",
+  "summary": "Rscript appendix/c01/formal/summarize.R OUT_DIR [SUMMARY_CSV]",
+  "requires": "Base R for fresh runs; digest only for optional archived inputs.",
+  "below_T_origin": "September 15, 2026 formal DGP1 run; four arms of 200. Data generator copied byte for byte. The fit retains formal scoring from the archived source and omits obsolete intermediate d=12 selections overwritten by the formal d=24 fit.",
+  "above_T_origin": "November 2026 formal continuation, combining the accepted early and resumed rows into 200 replications per dimension. Generator files copied byte for byte. fit() extracted from the archived entry.R sources; standalone 20-run launcher, pilot check and local path dependencies omitted.",
+  "output_notes": "Each job writes its paired coverage scores as proportions. Summarizer requires all 1600 records. R/BLAS implementations can break numerical ties differently, especially in above-T generalized-inverse scores; this source release contains no frozen output or claim that every underlying selection is byte identical across BLAS versions.",
+  "archived_below_T_sha256": {
+    "new_R1_Major02_DGP1_near_T_d24_simulation_20260915.R": "e40e677f86663d6bf8b94f754bd07ce01fef678979c84103472586d6308427dc",
+    "development/Major02_DGP1_near_T_d24_20260915/new_data.R": "add3663aab6265abb7e687ffcab76bf35b31a11c71ec0c711f5bc10323e8c129",
+    "development/Major02_DGP1_near_T_d24_20260915/new_functions.R": "cc0ef916c627cac83216ee8c4a99a3cdf40708765a2e1c4bb600e5ea1ede00b7",
+    "development/Major02_near_T400_20260915/new_functions.R": "9ca0fb6c3bf2458a5680d9750351f56d8b636704ae852c968c5cba86162cdfba"
+  },
+  "archived_above_T_sha256": {
+    "worker.R": "4ebce84c35083db0ef383910b47ff8ceeb8348174f770168df739d77ac4f13cd",
+    "402/data.R": "60fbc3a531cfc37b4f2867a29bce2a2a9af2cec80d769cbe40a9989a1f52fddc",
+    "410/data.R": "60fbc3a531cfc37b4f2867a29bce2a2a9af2cec80d769cbe40a9989a1f52fddc",
+    "450/data.R": "9f3c258649fe5c2b994982313b057ba25098c30fbc6e90aebd7a4dbad2d7eb51",
+    "500/data.R": "fa11333f3a2f0dde6979f4f54702416b4bc522e637b9180a6e6b9eb5289eaadf",
+    "402/entry.R": "44e4e5cc14dcafeb59de16f7234a2133adb5e1ec1bfe515edc5c436c4a3d3501",
+    "410/entry.R": "44e4e5cc14dcafeb59de16f7234a2133adb5e1ec1bfe515edc5c436c4a3d3501",
+    "450/entry.R": "c37a64a5eae62a729502bebdae9c94f260b877bbe32785ec89aeabdd9174900a",
+    "500/entry.R": "927cc9d048fe78a92d066fbaca61219d6337aee4c5cb1bcf6816212aba3b96b3"
+  },
+  "released_R_sha256": {
+    "dgp_below_T.R": "add3663aab6265abb7e687ffcab76bf35b31a11c71ec0c711f5bc10323e8c129",
+    "dgp_p402_p410.R": "60fbc3a531cfc37b4f2867a29bce2a2a9af2cec80d769cbe40a9989a1f52fddc",
+    "dgp_p450.R": "9f3c258649fe5c2b994982313b057ba25098c30fbc6e90aebd7a4dbad2d7eb51",
+    "dgp_p500.R": "fa11333f3a2f0dde6979f4f54702416b4bc522e637b9180a6e6b9eb5289eaadf",
+    "fit_above_T.R": "d391ac16a066ab8216f75bb3d2ad129af3252c8d6ea7413eb7a8627867b2201a",
+    "fit_below_T.R": "bc7fe9fbe6f57ad6295dbe52775cd43bb1b4248bcf085bba03af2dee02223e83",
+    "run.R": "f84e191102d6a194cdc416224a7294aa9d123681a767f933de9dfafacd8e10e3",
+    "summarize.R": "9b97b837fbe105a5ec0af729f243f482c561d95bdd1892a3db3d22e68f8191a1"
+  }
+}

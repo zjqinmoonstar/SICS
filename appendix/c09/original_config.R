@@ -5,7 +5,7 @@ m13_config <- function() list(
   replications=200L, seed_base=1616200000L, seed_stride=100000L,
   scenarios=c('baseline','variance_break','conditional_het','outliers',
               'volatility_episode','distribution_change','misspecified'),
-  m=c(0L,1L), branches=c('raw','split','normalized'),
+  m=c(0L,1L), branches='raw',
   active=c(5L,15L,25L,35L,41L,42L),
   A=c(.80,.60,.60,.80,.75,-.75), B=c(.50,.95,.95,.50,1.05,-1.05),
   rho_z=.3, rho_e=.2, variance_sd=1.25, het_base=.8, het_weight=.2,

@@ -12,7 +12,7 @@ From the repository root, with R and the CRAN packages `jsonlite` and `digest` i
 Rscript --vanilla main.R --config examples/table1_cell1.json --out outputs/table1_example
 ```
 
-This fits **one** fixed Monte Carlo replication, not the whole table. Choose a new output directory for each run. The [Scheme A guide](docs/scheme-a.md) explains task IDs, custom inputs, and the two RMSE conventions.
+This fits **one** fixed Monte Carlo replication, not the whole table. Choose a new output directory for each run. See the [example configs](examples/) for driver inputs and the [replication index](REPLICATION.md) for the two RMSE conventions.
 
 ### Check reported results from archived outputs
 
@@ -31,7 +31,7 @@ These commands re-score archived forecasts or simulation records; they do **not*
 |---|---|
 | [`main.R`](main.R), [`R/`](R/), [`examples/`](examples/) | Runnable Scheme A driver, estimator, and example inputs |
 | [`simulation/`](simulation/) | Main-text simulation producers for Tables 1–3 |
-| [`appendix/`](appendix/README.md) | Appendix C experiments indexed by manuscript subsection |
+| [`appendix/`](appendix/) | Appendix C experiments indexed by manuscript subsection |
 | [`empirical/`](empirical/README.md) | FRED-MD preprocessing, model sources, forecasts, and Tables 4–5 scoring |
 | [`figures/`](figures/README.md) | Plotting code and archived figure inputs |
 | [`tests/`](tests/) and [`verification/`](verification/) | Validation scripts and saved checks; some tests need original inputs |

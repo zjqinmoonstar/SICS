@@ -9,7 +9,7 @@ new_dgp1_fit <- function(dat) {
   f$selected<-lapply(1:7,function(k)head(order(f$scores[,k]),d));names(f$selected)<-colnames(f$scores)
   f$CR<-vapply(f$selected,function(s)mean(truth%in%s),numeric(1))
   f$boundary_gaps<-apply(f$scores,2,function(s){z<-sort(s);z[d+1]-z[d]})
-  f$truth<-truth;f
+  f$truth<-truth;f[c("scores","selected","CR","ranks","singular_values","condition","full_rank_sufficient","boundary_gaps","truth")]
 }
 new_dgp1_check <- function(dat,f,full=FALSE) {
   ref<-new_m024_reference(dat$X,dat$y)

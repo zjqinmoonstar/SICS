@@ -1,5 +1,5 @@
-# Fresh fit of all reported Ours forecasts, starting from the prepared FRED calendar.
-# From repo root: Rscript --vanilla empirical/ours/eta075/run.R PANEL OUTPUT [JOB_IDS]
+
+
 args<-commandArgs(TRUE)
 stopifnot(length(args)%in%c(2L,3L))
 root<-normalizePath('empirical/ours')
@@ -10,7 +10,7 @@ source(file.path(base,'ours_adapter.R'));source(file.path(root,'no_ic1','joint_c
 source(file.path(root,'forecast.R'))
 data<-read_calendar(args[1])
 origins<-seq(as.Date('1990-01-01'),as.Date('2023-12-01'),by='month')
-# Number of forecast origins in the reporting period; no minimum regime length is imposed here.
+
 n_origins<-length(origins)
 n_jobs<-3L*n_origins
 ids<-if(length(args)==3L)as.integer(strsplit(args[3],',',fixed=TRUE)[[1]])else seq_len(n_jobs)
@@ -18,7 +18,7 @@ stopifnot(length(ids)>0L,all(ids%in%seq_len(n_jobs)),!anyDuplicated(ids))
 run<-function(i){
  h<-(i-1L)%/%n_origins+1L;j<-(i-1L)%%n_origins+1L;origin<-origins[j]
  target<-seq(origin,by='month',length.out=h)[h]
- # Historical seeds used the month index of the target, relative to Jan 1990.
+
  seed<-as.integer(2026410000+10000L*h+j+h-2L)
  p<-make_ours_drop17_pairs(data,as.character(target),h);assert_information_set(p)
  RNGkind('Mersenne-Twister','Inversion','Rejection');set.seed(seed)
@@ -28,7 +28,7 @@ run<-function(i){
  ratios<-ratio_count(path_rss(p$y,p$x,path),rho)$ratios
  q<-max(c(0L,which(ratios<=.75)))
  bp<-sort(head(path$order,q));w<-latest_regime(p,bp)
- # The historical final fit reset the job seed after selecting the break prefix.
+
  set.seed(seed)
  pre<-list(breaks=bp,screen=path$selected,actual=list());cv<-reference_cv(p$y,p$x,pre)
  fit<-final32(p$y,p$x,list(prefix=pre,stage3=cv));z<-tail(fit$regimes,1)[[1]]

@@ -1,4 +1,4 @@
-# Rscript summarize.R RESULTS_DIR
+
 argv <- commandArgs(TRUE)
 stopifnot(length(argv)==1L)
 files <- list.files(argv[1L],pattern="[.]json$",full.names=TRUE)

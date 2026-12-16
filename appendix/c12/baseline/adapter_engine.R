@@ -1,8 +1,8 @@
-# Isolated adapter. Authority files remain byte-identical. This file defines functions only.
+
 load_engine<-function(root,config,dat){
  e<-new.env(parent=globalenv());e$base<-root
- # Authority uses source() without local=TRUE. Redirect nested sources into
- # this engine so support overrides and caches genuinely stay arm-local.
+
+
  e$source<-local({engine<-e;function(file,...)sys.source(file,envir=engine)})
  sys.source(file.path(root,'joint_core.R'),envir=e)
  if(config$grid=='extended'||config$ratio=='none'){
@@ -19,7 +19,7 @@ load_engine<-function(root,config,dat){
    new_sics<-function(y,X,d){stopifnot(d==length(ADAPTER_SUPPORT),all(ADAPTER_SUPPORT<=ncol(X)));list(selected=ADAPTER_SUPPORT,adapter_fixed_support=TRUE)}
   },envir=e)
  }
- # A separate cache and trace for every engine/arm.
+
  e$score_cache<-new.env(parent=emptyenv());e$path_audit<-list();e$original_make_path<-e$make_path
  evalq({
   make_path<-function(y,X,d,ah,Ch){

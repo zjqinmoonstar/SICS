@@ -27,10 +27,10 @@ def date_label(month):
 @dataclass(frozen=True)
 class ModelSpec:
     name: str
-    kind: str                     # ar, ols, pca, ridge, lasso, elasticnet
+    kind: str                     
     features: tuple[str, ...] | None = None
-    ar_lags: tuple[int, ...] = ()  # lag 0 means y(s), predicting y(s+h)
-    window_months: int | None = None  # calendar RESPONSE months, not row count
+    ar_lags: tuple[int, ...] = ()  
+    window_months: int | None = None  
     min_train: int = 40
     components: int = 3
     alpha: float = 1.0
@@ -104,7 +104,7 @@ class CalendarData:
         d = d.apply(pd.to_numeric, errors='raise').astype(float)
         if np.isinf(d.to_numpy()).any():
             raise ForecastError('infinite_input')
-        # Missing months remain missing. No compressed-row shifts or imputation.
+        
         d = d.reindex(np.arange(d.index.min(), d.index.max() + 1))
         lags = dict(predictor_release_lags or {})
         if not set(lags) <= set(names) or any(not isinstance(v, int) or v < 0 for v in lags.values()):
@@ -169,7 +169,7 @@ def make_case(data, target, h, spec):
         raise ForecastError('insufficient_training_pairs', failure_info)
     x, y, xp = xx[keep], yy[keep], xx[j]
     xdates, ydates = ix[keep], yy_month[keep]
-    # Input hash intentionally excludes actual y(t) and all future values.
+    
     digest = hashlib.sha256()
     for a in [x.astype('<f8'), y.astype('<f8'), xp.astype('<f8'), xdates.astype('<i8'), ydates.astype('<i8')]:
         digest.update(a.tobytes())
@@ -238,7 +238,7 @@ def fit_predict(x, y, xp, spec):
 
 def tune(data,target,h,spec):
     t=month_id(target); cutoff=t-(1 if spec.information_mode=='user_target_minus_one' else h)
-    # Every validation outcome is already released at the OUTER estimation cutoff.
+    
     end=cutoff-data.target_release_lag
     valmonths=range(end-spec.cv_months+1,end+1)
     valmonths=[v for v in valmonths if v in data.frame.index and np.isfinite(data.frame.at[v,'TARGET_Y'])]

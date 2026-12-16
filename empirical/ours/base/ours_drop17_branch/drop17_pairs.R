@@ -1,4 +1,4 @@
-# Pair under the EXISTING 121-column arm mask, THEN drop columns. Never reclean first.
+
 make_ours_drop17_pairs<-function(data,target,h){
  pair<-make_pairs(data,target,h)
  removed<-jsonlite::fromJSON(file.path(base,'DROP17.json'))

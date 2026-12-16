@@ -1,11 +1,11 @@
-# R06 + bounded stable date refinement (BSR3). Definitions only.
+
 m14_refine <- function(y,X,prefix) {
  b0<-b<-sort(as.integer(prefix$breaks));d<-length(prefix$screen)
  L<-3L*(d+1L);h<-as.integer(prefix$actual$h);pts<-c(1L,b,length(y)+1L)
  g<-sort(unique(as.integer(prefix$objective_screen)));stopifnot(all(g%in%prefix$screen))
  ans<-list(objective_screen=g,breaks=b,initial=b0,L=L,radius=h,trace=list(),status='no_break',sweeps=0L)
  if(!length(b))return(ans)
- # An unsafe initial partition is retained, labelled, and never excluded.
+
  if(any(diff(pts)<L)){ans$status<-'skipped_initial_short_segment';return(ans)}
  z<-X[,g,drop=FALSE]
  rss<-function(lo,hi) {
@@ -24,8 +24,8 @@ m14_refine <- function(y,X,prefix) {
    vals<-vapply(options,function(s)rss(left,s)+rss(s,right),numeric(1))
    cur<-match(b[j],options);stopifnot(!is.na(cur),is.finite(vals[cur]))
    k<-which.min(vals);before<-b[j]
-   # Exact ties among strictly improving minima: earliest index.
-   # If current is itself a minimizer, retain it, avoiding zero-gain cycling.
+
+
    if(is.finite(vals[k])&&vals[k]<vals[cur])b[j]<-options[k]
    ans$trace[[length(ans$trace)+1L]]<-list(sweep=sweep,j=j,left=left,right=right,
      options=options,rss=vals,old=before,new=b[j])
@@ -46,7 +46,7 @@ m14_prefix <- function(y,X) {
  list(stage1=s1,stage2=s2,prefix=pre)
 }
 m14_finish <- function(y,X,prefix) {
- cv<-reference_cv(y,X,prefix) # Explicit R06 grid, never common.R default.
+ cv<-reference_cv(y,X,prefix)
  fit<-final32(y,X,list(prefix=prefix,stage3=cv))
  list(fit=fit,stage3=cv)
 }

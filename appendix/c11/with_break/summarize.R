@@ -1,4 +1,4 @@
-# Usage: Rscript summarize.R RUN_DIRECTORY OUTPUT_CSV
+
 args<-commandArgs(TRUE);stopifnot(length(args)==2L,!file.exists(args[2L]))
 root<-normalizePath(args[1L],winslash="/")
 manifest<-jsonlite::fromJSON(file.path(root,"INPUT_MANIFEST.json"),simplifyVector=FALSE)

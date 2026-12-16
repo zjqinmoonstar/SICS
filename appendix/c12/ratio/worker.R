@@ -13,7 +13,7 @@ ans<-tryCatch({
   pth<-make_path(dat$y,dat$X,d$d,cv$ah,cv$Ch);rss<-path_rss(dat$y,dat$X,pth)
   rc<-if(RATIO_ENABLED)ratio_count(rss,cv$a1*sqrt(600))else list(q=length(pth$order),ratios=numeric())
   fit<-prefix_fit(dat$y,dat$X,pth,rc$q)
-  # Independent retained-count and one-SE selection audit, no truth-based selection.
+
   dd<-rss[-length(rss)]-rss[-1];rho<-cv$a1*sqrt(600)
   rr<-(dd[-1]+rho)/(dd[-length(dd)]+rho);ix<-which(rr<=.5)+1L
   qcheck<-if(RATIO_ENABLED){if(length(ix))max(ix)-1L else length(dd)}else length(pth$order)

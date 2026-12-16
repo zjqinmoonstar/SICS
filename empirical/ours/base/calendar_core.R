@@ -1,5 +1,5 @@
 suppressPackageStartupMessages({library(MASS);library(glmnet);library(gglasso);library(jsonlite);library(digest)})
-# Data are ORIGINAL calendar-month X, not the old lagged-Z export.
+
 read_calendar <- function(path) {
  d<-read.csv(path,check.names=FALSE); d$raw_month<-as.character(d$raw_month)
  features<-setdiff(names(d),c('raw_month','month_id','TARGET_Y'))
@@ -8,8 +8,8 @@ read_calendar <- function(path) {
 make_pairs <- function(data,target,h) {
  target_index<-match(target,data$dates);stopifnot(length(target_index)==1L,!is.na(target_index),h%in%1:3)
  t0<-data$month[target_index];test_index<-match(t0-h,data$month)
- # Target calendar is tau. The available training response ends at tau-h;
- # with X(s) -> y(s+h), the last admissible training feature is tau-2h.
+
+
  y_cutoff<-t0-h;x_cutoff<-t0-2L*h
  stopifnot(!is.na(test_index),!anyDuplicated(data$month),all(diff(data$month)>0L))
  candidate<-which(data$month<=x_cutoff);response_index<-match(data$month[candidate]+h,data$month)

@@ -1,4 +1,4 @@
-# Archive: Major10 R06 20261026 round 04 DGP and current joint estimator 20261107. Retain unselected slope coefficients as zero for the manuscript RMSE.
+
 args<-commandArgs(TRUE)
 stopifnot(length(args)==3L)
 base<-normalizePath(args[1],mustWork=TRUE)

@@ -1,4 +1,4 @@
-# Load with base pointing at this isolated ours_branch; calendar_core.R must be loaded first.
+
 source(file.path(base,'joint_core.R'))
 latest_regime <- function(pair,breaks) {
  n<-length(pair$y);bp<-sort(unique(as.integer(breaks)))

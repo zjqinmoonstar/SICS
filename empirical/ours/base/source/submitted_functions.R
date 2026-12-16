@@ -8,7 +8,7 @@ library(ggplot2)
 library(gglasso)
 library(scales)
 library(glmnet)
-###############################################################
+
 tcode <- T
 
 data <- t(na.omit(t(read.csv('current.csv'))))[,-1]
@@ -20,14 +20,14 @@ if (tcode){
 y_pre <- data[,ncol(data)]
 y_pre <- as.numeric(y_pre)
 
-# X
+
 X <- data[,-ncol(data)]
 X <- apply(X, c(1,2), as.numeric)
 X <- t(X)
 r <- nrow(X)
 Y <- y_pre
 
-# Y
+
 X.copy <- X
 Y.copy <- Y
 radius <- 20
@@ -36,10 +36,10 @@ tuxie <- T
 
 p1 <- 330:557
 p2 <- 558:690
-#p3 <- 330:690
-p.list <- list(p1,p2)#,p3)
 
-############################################################## Functions
+p.list <- list(p1,p2)
+
+
 
 BIC <- function(sigma, Q, n){
   return(sigma + Q * lambda_b / sqrt(n))
@@ -117,7 +117,7 @@ gBIC<-function(y,X)
   n=length(y)
   Rss=t(y)%*%(diag(n)-X%*%ginv(t(X)%*%X)%*%t(X))%*%y
   return(log(Rss/n)+log(n)*dim(X)[2]/n)
-  #return(log(Rss/n)+0.2*log(n)*dim(X)[2]/n)
+
 }
 
 compare_beta <- function(b1,b2){

@@ -1,4 +1,4 @@
-# Usage: Rscript confirm.R OUTPUT_DIRECTORY [REPLICATIONS]
+
 args <- commandArgs(TRUE)
 stopifnot(length(args)%in%c(1L,2L))
 here <- dirname(normalizePath(sub("^--file=","",grep("^--file=",commandArgs(),value=TRUE)[1L]),winslash="/"))

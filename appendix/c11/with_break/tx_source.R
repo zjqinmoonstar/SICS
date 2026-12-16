@@ -1,5 +1,5 @@
-# Independent implementation of the TX estimator (Tu and Wang, 2023).
-# No third-party author package source is included.
+
+
 codex_assert <- function(condition, message) {
     if (!isTRUE(condition)) 
         stop(message, call. = FALSE)

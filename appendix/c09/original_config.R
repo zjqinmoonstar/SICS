@@ -1,4 +1,4 @@
-# Definitions only. M13-PREP-R06-1. No data generation at source time.
+
 m13_config <- function() list(
   study_id='M13-T15-20261026-R01', protocol='SICS-CV-R06-v1.0',
   status='FROZEN_FOR_AUTHORIZED_RUN', T=600L, pz=40L, pw=20L, rF=4L,

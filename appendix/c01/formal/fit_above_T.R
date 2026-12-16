@@ -12,7 +12,7 @@ fit<-function(dat,fullcheck=FALSE){
  }
  selected<-lapply(seq_len(ncol(scores)),function(k)head(order(scores[,k],method="radix"),24));names(selected)<-colnames(scores)
  truth<-which(colSums(dat$beta!=0)>0);stopifnot(length(truth)==12)
- # Independent complement SVD at each method's selection boundary and deterministic dispersed indices.
+
  ix<-if(fullcheck)seq_len(p)else sort(unique(c(1L,round(p/2),p,unlist(lapply(1:6,function(k)order(scores[,k])[24:25])))))
  errors<-numeric();actual<-numeric()
  for(j in ix){

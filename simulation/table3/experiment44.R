@@ -25,7 +25,7 @@ audit44<-function(q,dat,replay=FALSE){
    fit<-a$cv;stopifnot(identical(a$foldid,foldid_vec(nrow(dat$X),10)),fit$glmnet.fit$jerr==0L,fit$lambda.min==max(fit$lambda[fit$cvm<=min(fit$cvm)]));b<-as.vector(coef(fit,s=fit$lambda.min));stopifnot(identical(b[-1],a$beta),identical(which(b[-1]!=0),a$selected))
    M<-sweep(fit$fit.preval,1,dat$y,'-')^2;expected<-colMeans(M);stopifnot(isTRUE(all.equal(as.numeric(expected),as.numeric(fit$cvm),tolerance=1e-9)))
    if(replay){
-    # Compare identical explicit lambda paths; production retains author automatic path unchanged.
+
     if(m=='MS_Slasso_intercept'){mu<-colMeans(dat$X);sc<-sqrt(colMeans(sweep(dat$X,2,mu,'-')^2));Z<-sweep(sweep(dat$X,2,mu,'-'),2,sc,'/');ref<-glmnet(Z,dat$y,lambda=fit$lambda,standardize=FALSE,intercept=TRUE);rawref<-glmnet(dat$X,dat$y,lambda=fit$lambda,standardize=TRUE,intercept=TRUE);b2<-as.vector(coef(ref,s=fit$lambda.min));b1<-as.vector(coef(rawref,s=fit$lambda.min));mapped<-c(b2[1]-sum(mu*b2[-1]/sc),b2[-1]/sc);stopifnot(ref$jerr==0L,rawref$jerr==0L,max(abs(mapped-b1))<1e-5);cat('STANDARDIZATION_SAME_EXPLICIT_PATH_MAX_DIFF',max(abs(mapped-b1)),'AUTOMATIC_VS_EXPLICIT_PATH_DIAGNOSTIC',max(abs(b1[-1]-a$beta)),'\n')}
    }
   }
@@ -47,5 +47,5 @@ commit44<-function(q,folder){
  name<-sprintf('task%05d',q$task);f<-file.path(folder,paste0(name,'.rds'));rds_atomic(f,q)
  summary<-q[c('task','configuration','raw','seed','validation','T','jp','b0','data_sha','input_sha','elapsed','time')];summary$methods<-lapply(q$methods,function(a)if(a$ok)list(ok=TRUE,metric=a$metric,selected=a$selected,beta=a$beta,intercept=a$intercept)else a);summary$rds_sha256<-digest(file=f,algo='sha256');summary$source_sha<-Sys.getenv('SOURCE_SHA');json_atomic(file.path(folder,paste0(name,'.json')),summary)
 }
-# This file defines the original production fits and per-job output.
-# For fresh runs use run.R; output files are not dependencies.
+
+

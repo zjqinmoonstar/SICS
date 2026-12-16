@@ -1,0 +1,27 @@
+{
+  "scope": "Supplement C.12 ratio-only Design S; tab:c11:ratio_only",
+  "command": "Rscript --vanilla appendix/c12/ratio/run.R REPLICATION OUT_DIR; then Rscript --vanilla appendix/c12/ratio/summarize_fits.R OUT_DIR",
+  "dependencies": [
+    "R",
+    "digest",
+    "jsonlite"
+  ],
+  "cohorts": "1 to 200; seeds 215030000+r, 225029000+r; L'Ecuyer-CMRG",
+  "dgp": "x=(z36,w12,zplus24), with independent stationary AR blocks.",
+  "note": "run.R is a standalone adapter, not the byte-frozen worker. Historical replay requires unmodified archived worker and its source, input, and payload manifests. All candidate selection and independent diagnostics in the fitting loop are preserved.",
+  "archived_source_SHA256": {
+    "A_core.R": "99f6325ebd9e847578d501c3e77f1d853785370489df4adc02c5cdb9fb25b571",
+    "vendor_r06.R": "1255e8efe09a6cf6066156d824ad50a2f7a913a4e3c6e067560fd07b7b3f22ee",
+    "ratio_only_core.R": "2ef81d2cf88b07a0ed5fbe786c315920a0e724a521930c67948734b3cc35531e",
+    "worker.R": "54e0e7444674cf7634b42c6d6860642ad644f05468e69bbfcad649090ac25009",
+    "INPUTS.json": "7c1ebb07424c93a0169cf5a36207243da88375a7149cefefe3bbd1963529c379"
+  },
+  "portable_source_SHA256": {
+    "A_core.R": "34a47736ce94ec06583f0416e1c5240f5b466fba6ccc6472acb7210c7a9ee45c",
+    "design_s.R": "ee904af95aa22b4bf43d7d80aac660818566067f5b89b8fc6491b8a56e91f583",
+    "ratio_only_core.R": "bb3caf239a4b2b19f8471052c17a748986cc0591fba6706ff34d207c3844fa22",
+    "run.R": "acb268a28135d9d4311f530a45a31a73c3cf5119e677440b77b42e8ea7aaf7f9",
+    "summarize_fits.R": "95a19325a5d88c030360ad544c51725335d012baf7291b54f94602187a5d209b",
+    "vendor_r06.R": "8bf2cf73bf3f90cc9f02b359e99f9582fa65ec9ed0982092dc2aabd274d1b472"
+  }
+}

@@ -6,7 +6,7 @@ generate16<-function(config,seed) {
  rho<-config$rho;crossrho<-config$crossrho
  ez0<-matrix(rnorm(N*pz),N,pz);ew0<-matrix(rnorm(N*pw),N,pw)
  vf<-matrix(rnorm(N*10L),N,10L);u0<-rnorm(N);taildf<-if(is.null(config$tail_df))5 else config$tail_df;tail0<-rt(N,df=taildf)
- # All stochastic sources are drawn in the same order, even in paired controls.
+
  sigz<-outer(seq_len(pz),seq_len(pz),function(a,b)crossrho^abs(a-b))
  sigw<-outer(seq_len(pw),seq_len(pw),function(a,b)crossrho^abs(a-b))
  scale_w<-if(scenario=='correlated')seq(.7,1.3,length.out=pw)else rep(1,pw)
@@ -18,7 +18,7 @@ generate16<-function(config,seed) {
  F<-apply(vf,2,cumsum)
  Q<-matrix(0,pw,10L);for(j in 1:10)Q[c(2*j-1L,2*j),j]<-1/sqrt(2)
  if(scenario=='dense_cointegration') {
-  Q<-readRDS(file.path(base,'Q_case19.rds')) # Frozen original deterministic basis; avoids platform QR reorientation.
+  Q<-readRDS(file.path(base,'Q_case19.rds'))
  }
  W<-F%*%t(Q)+ew
  ids<-burn+seq_len(n);X<-cbind(Z[ids,,drop=FALSE],W[ids,,drop=FALSE])
@@ -31,7 +31,7 @@ generate16<-function(config,seed) {
  if(scenario=='close'){gap<-if(is.null(config$close_gap))40 else config$close_gap;breaks<-as.integer(c(.45*n,.45*n+gap)+1L)}
  if(scenario%in%c('growing'))breaks<-as.integer(floor(seq_len(config$m)*n/(config$m+1L))+1L)
  A<-B<-numeric(p)
- # Positive and negative macro exposures plus two stationary price spreads.
+
  A[c(1,4,7)]<-c(.70,.55,-.60);B[c(1,4,7)]<-c(1.05,.85,-.35)
  A[pz+1:4]<-c(.55,-.55,.40,-.40);B[pz+1:4]<-c(.90,-.90,.65,-.65)
  A[c(1,4,7)]<-c(.60,.75,-.45);B[c(1,4,7)]<-c(1.15,.25,-1.05);B[pz+1:4]<-c(1.05,-1.05,.80,-.80)
@@ -42,7 +42,7 @@ generate16<-function(config,seed) {
  if(scenario=='weak_breaks'){v<-if(is.null(config$jump_scale)) .25 else config$jump_scale;B<-A+v*(B-A)}
 
  if(!is.null(config$coefficient_multiplier)){A<-A*config$coefficient_multiplier;B<-B*config$coefficient_multiplier}
- # Predictive cointegration is restricted to two sparse spreads.
+
  stopifnot(max(abs(t(Q)%*%A[pz+seq_len(pw)]))<1e-10,max(abs(t(Q)%*%B[pz+seq_len(pw)]))<1e-10)
  stopifnot(all(A[pz+5:20]==0),all(B[pz+5:20]==0),abs(sum(A[pz+seq_len(pw)]))<1e-10,abs(sum(B[pz+seq_len(pw)]))<1e-10)
  seg<-findInterval(seq_len(n),breaks)+1L
@@ -50,7 +50,7 @@ generate16<-function(config,seed) {
  u<-u0[ids]
  if(scenario=='heavy_tail')u<-tail0[ids]*sqrt((taildf-2)/taildf)
  if(scenario=='heteroskedastic'){v<-config$hetero_weight;u<-u*sqrt(1-v+v*Z[ids,2]^2)}
- # Same noise variance scale in all rounds; no response rescaling to game IC.
+
  y<-rowSums(X*truth)+u
  stopifnot(N<=800L,nrow(X)==n,length(y)==n)
  list(X=X,y=y,truth=truth,breaks=breaks,support=which(colSums(truth!=0)>0),

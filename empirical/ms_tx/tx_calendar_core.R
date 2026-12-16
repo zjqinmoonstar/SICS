@@ -1,18 +1,18 @@
-# TX author-GFRS/AGL, with explicitly documented adapter and executable-boundary repairs.
-# eps=2.5*p/n and final ALasso are SICS adaptation, not recovered author empirical driver.
-# BA is not invoked: no empirical driver or cluster_e was supplied; paper's main stages are GFRS/AGL/ALasso.
+
+
+
 tx_design <- function(x,points,intercept=INTERCEPT) {
  n<-nrow(x);points<-as.integer(points);stopifnot(length(points)>=1,points[1]==1,all(points>=1&points<=n))
  out<-do.call(cbind,lapply(points,function(b){z<-x;if(b>1)z[seq_len(b-1L),]<-0;z}))
  if(intercept)cbind(1,out)else out
 }
 tx_projection_rss <- function(y,design) {
- # Algebraically the original y'(I-D ginv(D'D)D')y, without constructing n-by-n projection.
+
  xy<-crossprod(design,y);rss<-as.numeric(crossprod(y)-crossprod(xy,MASS::ginv(crossprod(design))%*%xy))
  if(!is.finite(rss)||rss<=0)stop('TX_nonpositive_projection_RSS')
  rss
 }
-tx_ebic <- function(sigma,size,n,p)n*log(sigma)+size*p*log(n) # author eta=0
+tx_ebic <- function(sigma,size,n,p)n*log(sigma)+size*p*log(n)
 
 tx_initial_candidates <- function(n,radius) {
  j<-seq_len(n);j[abs(j-1L)>radius & abs(j-n)>radius]
@@ -23,17 +23,17 @@ tx_screen <- function(x,y,epsilon=2.5*ncol(x)/nrow(x)) {
  points<-1L;design<-tx_design(x,points);rss<-tx_projection_rss(y,design)/n
  ebic<-tx_ebic(rss,1L,n,p);trace<-list(list(step=1L,point=1L,sigma=rss,ebic=ebic,candidates=0L,accepted=TRUE))
  candidates<-tx_initial_candidates(n,radius);stop_reason<-if(length(candidates))'no_remaining_candidates' else 'no_initial_candidates'
- # Paper p5 excludes epsilon neighborhoods of both endpoints 1 and T.
- # User-approved first-strict-increase stopping below. Author supplied function was single-ended.
+
+
  while(length(candidates)>0&&length(points)<=n/p) {
   values<-vapply(candidates,function(b)tx_projection_rss(y,cbind(design,tx_design(x,c(1L,b),FALSE)[,(p+1):(2*p),drop=FALSE]))/n,numeric(1))
   chosen<-candidates[which.min(values)];value<-min(values)
   trial_ebic<-tx_ebic(value,length(points)+1L,n,p)
-  accepted<-trial_ebic<=tail(ebic,1L) # Equal eBIC is retained; only a strict increase rejects.
+  accepted<-trial_ebic<=tail(ebic,1L)
   trace[[length(trace)+1L]]<-list(step=length(points)+1L,point=chosen,sigma=value,ebic=trial_ebic,candidates=length(candidates),accepted=accepted)
   if(!accepted){stop_reason<-'first_strict_ebic_increase_candidate_removed';break}
   points<-c(points,chosen);design<-tx_design(x,points);ebic<-c(ebic,trial_ebic)
-  # Repair author ':' half-integer bug: exactly the intended distance neighborhood.
+
   candidates<-candidates[abs(candidates-chosen)>radius]
   if(length(candidates)>0&&length(points)>n/p)stop_reason<-'author_group_count_limit'
  }
@@ -45,7 +45,7 @@ tx_screen <- function(x,y,epsilon=2.5*ncol(x)/nrow(x)) {
 tx_groups_to_breaks <- function(beta,index,p) {
  stopifnot(length(beta)==length(index)*p)
  active<-vapply(seq_along(index),function(k)any(beta[((k-1L)*p+1L):(k*p)]!=0),logical(1))
- # Do not assume the first active group is the baseline: all real active jump groups count.
+
  sort(unique(c(1L,index[active&index!=1L])))
 }
 tx_agl <- function(x,y,index) {
@@ -84,7 +84,7 @@ run_tx <- function(pair,seed,original_functions) {
  RNGkind('Mersenne-Twister','Inversion','Rejection');set.seed(seed)
  epsilon<-2.5*ncol(pair$x)/nrow(pair$x)
  if(epsilon>0.5){
-  # Explicit user-approved sufficient condition: do not execute either GFRS or AGL.
+
   screen<-list(points=1L,trace=list(),epsilon=epsilon,radius=nrow(pair$x)*epsilon,
     initial_candidate_count=0L,stop_reason='user_epsilon_strictly_above_half_skip_GFRS_AGL',
     candidate_rule='paper_both_endpoints_strict_distance',stopping_rule='user_first_strict_increase_remove_and_stop_equal_retained',fastpath=TRUE)
@@ -94,8 +94,8 @@ run_tx <- function(pair,seed,original_functions) {
  details<-list(method='TX',seed=seed,screen=screen,agl=agl,regime=regime)
  if(!regime$eligible)return(c(list(status='infeasible_recent_regime_under_40_calendar_months'),details))
  ix<-regime$indices;x<-pair$x[ix,,drop=FALSE];y<-pair$y[ix]
- # Exact SICS ALasso convention: centered generalized-inverse weights, gamma=2,
- # intercept=FALSE standardize=TRUE glmnet, random 5-fold lambda.min. Full-regime weights, not fold-local.
+
+
  selcoef<-arm_alasso(x,y);support<-which(selcoef[-1]!=0)
  fit<-post_ols(x,y,pair$xp,support)
  c(list(status='computed',support_names=pair$dictionary[support],selection_coef=selcoef),details,fit)

@@ -14,7 +14,7 @@ pick30<-function(L){
  j<-good[order(s[good],rowMeans(L)[good],good)[1L]]
  list(selected=j,eligible=good,scores=s)
 }
-# User-authorized conditional CV: full-sample prefix fixed; each regime selects its own a2.
+
 segment_fit32<-function(y,X,selected,a2){
  pen<-a2*sqrt(length(y))
  vs<-new_delete(selected,function(g)new_ols(y,X[,g,drop=FALSE])$rss+length(g)*pen)

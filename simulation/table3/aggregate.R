@@ -1,5 +1,5 @@
-#!/usr/bin/env Rscript
-# Rscript simulation/table3/aggregate.R RECORD_DIRECTORY OUTPUT_CSV
+
+
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 2L, !file.exists(args[[2L]]))
 files <- sort(list.files(args[[1L]], pattern = "^task[0-9]{5}\\.json$", full.names = TRUE))

@@ -1,8 +1,8 @@
-#!/usr/bin/env Rscript
-# Rscript appendix/c05/from_table1_fits.R TABLE1_OUT OUTPUT_CSV
-# Generate TABLE1_OUT with simulation/table1/run.R --save-fits.
-# This reproduces the support/path columns, including FPCE. Runtime and peak
-# memory require the separate single-process benchmark on the target host.
+
+
+
+
+
 argv <- commandArgs(TRUE)
 stopifnot(length(argv) == 2L, !file.exists(argv[[2L]]))
 files <- sort(list.files(file.path(argv[[1L]], "fits"), pattern = "^run_[0-9]{5}\\.rds$", full.names = TRUE))
@@ -43,6 +43,6 @@ errors[["URMSE"]] <- if (point[["URMSE"]] > 0) errors[["path_mse"]] / (2 * point
 records <- list.files(file.path(argv[[1L]], "records"), pattern = "^run_[0-9]{5}\\.json$")
 stopifnot(length(records) >= nrow(rows))
 output <- data.frame(metric = names(point), value = point, MCSE = errors, returned = nrow(rows), attempted = length(records))
-# In the formal run all 200 fits returned; do not silently change the denominator.
+
 if (nrow(rows) != length(records)) stop("Missing fitted draws, cannot reproduce the formal table's denominators")
 write.csv(output[output$metric != "path_mse", ], argv[[2L]], row.names = FALSE)

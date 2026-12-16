@@ -1,4 +1,4 @@
-# Run in a scratch folder. Supply the path to this section and a new CSV.
+
 args <- commandArgs(TRUE)
 stopifnot(length(args) %in% c(2L,3L,4L))
 base <- normalizePath(args[1], mustWork=TRUE)

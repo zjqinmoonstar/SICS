@@ -1,5 +1,5 @@
-#!/usr/bin/env Rscript
-# Main program: complete DGP -> frozen Scheme A -> replication criteria -> summary.
+
+
 argv <- commandArgs(TRUE)
 filearg <- grep('^--file=',commandArgs(FALSE),value=TRUE)
 root <- dirname(normalizePath(sub('^--file=','',filearg[1]),winslash='/',mustWork=TRUE))
@@ -29,7 +29,7 @@ if(!is.null(opts$config)) {
     dgp=scheme_A_table1_config(j),seeds=j$seed,table1_positive_half=TRUE,table1_job=as.list(j))})
   config_base<-getwd()
 }
-# Input manifest may group multiple seeds of one DGP. No mixing across labels.
+
 stopifnot(all(vapply(experiments,function(e)is.character(e$label)&&length(e$label)==1L&&nzchar(e$label),logical(1))))
 for(e in experiments) {
   stopifnot(xor(!is.null(e$input_rds),!is.null(e$dgp)))
@@ -38,8 +38,8 @@ for(e in experiments) {
       all(seeds==as.integer(seeds)),!anyDuplicated(seeds))
   }
 }
-# A repeated label must describe the same DGP; archived input groups require their
-# explicit label and are grouped only as requested in the input manifest.
+
+
 labels<-vapply(experiments,`[[`,character(1),'label')
 for(label in unique(labels)) {
   group<-experiments[labels==label]
@@ -55,12 +55,12 @@ for(e in experiments) {
   seeds<-if(!is.null(e$dgp))as.numeric(unlist(e$seeds))else NA_real_
   for(seed in seeds) {
     run_id<-run_id+1L
-    # Original workers start with a fresh cache for every draw.
+
     rm(list=ls(score_cache,all.names=TRUE),envir=score_cache)
     ans<-tryCatch({
       if(!is.null(e$dgp)) {
         dgp<-lapply(e$dgp,function(x)if(is.list(x))unlist(x)else x)
-        # Preserve an explicitly empty JSON breakpoint array as integer(0).
+
         if('breaks'%in%names(e$dgp))dgp$breaks<-as.integer(unlist(e$dgp$breaks))
         cfg<-do.call(codex_config,dgp)
         dat<-scheme_A_generate(cfg,seed,isTRUE(e$table1_positive_half))
@@ -84,7 +84,7 @@ summaries<-lapply(unique(labels),function(label)scheme_A_summarize(records[vappl
 names(summaries)<-unique(labels)
 jsonlite::write_json(scheme_A_json_safe(summaries),file.path(out,'summary.json'),pretty=TRUE,auto_unbox=TRUE,digits=17,na='null')
 jsonlite::write_json(scheme_A_json_safe(records),file.path(out,'per_replication.json'),pretty=TRUE,auto_unbox=TRUE,digits=17,na='null')
-# CSV keeps Inf as Inf and undefined values as NA. Every attempted draw remains.
+
 rows<-lapply(seq_along(summaries),function(i)c(list(label=names(summaries)[i]),summaries[[i]]))
 write.csv(do.call(rbind,lapply(rows,as.data.frame)),file.path(out,'criteria.csv'),row.names=FALSE,na='NA')
 cat('Saved criteria and denominators:',normalizePath(out,winslash='/'),'\n')

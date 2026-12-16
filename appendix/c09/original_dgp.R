@@ -1,4 +1,4 @@
-# No function in this file has been numerically executed during preparation.
+
 m13_ar <- function(initial,innovation,rho) {
   out<-innovation
   previous<-initial
@@ -15,7 +15,7 @@ m13_generate <- function(k,scenario,m,r,cfg=m13_config()) {
   T<-cfg$T[k];p<-cfg$pz+cfg$pw;seed<-m13_seed(k,r,cfg)
   do.call(RNGkind,as.list(cfg$rng));set.seed(seed)
   rng_before<-.Random.seed
-  # Identical draw order for ALL scenarios and m; never draw conditionally.
+
   z0<-rnorm(cfg$pz);xi<-matrix(rnorm(T*cfg$pz),T,cfg$pz)
   e0<-rnorm(cfg$pw);eta<-matrix(rnorm(T*cfg$pw),T,cfg$pw)
   v<-matrix(rnorm(T*cfg$rF),T,cfg$rF);eps<-rnorm(T)

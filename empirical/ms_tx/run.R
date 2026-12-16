@@ -1,5 +1,5 @@
-# Fresh MS/TX selection and intercept prediction on the prepared FRED calendar.
-# From repo root: Rscript --vanilla empirical/ms_tx/run.R PANEL OUTPUT [JOB_IDS] [METHODS]
+
+
 args<-commandArgs(TRUE);stopifnot(length(args)%in%c(2L,3L,4L))
 root<-normalizePath('empirical/ms_tx')
 source(file.path(root,'calendar_core.R'));source(file.path(root,'tx_calendar_core.R'))

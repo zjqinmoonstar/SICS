@@ -90,7 +90,7 @@ def pcg_direction(design, theta_active, grad, lam,
             delta += alpha * direction
             residual -= alpha * hdir
             if residual_norm(residual) <= target:
-                # Recurrences can understate residuals in ill-conditioned designs.
+                
                 residual = rhs - hv(delta)
                 if residual_norm(residual) <= target:
                     status = 'converged'
@@ -106,8 +106,8 @@ def pcg_direction(design, theta_active, grad, lam,
             rz = newrz
     true_residual = rhs - hv(delta)
     actual_norm = residual_norm(true_residual)
-    # Even a capped direction may be useful, as in the original. Only Armijo
-    # and the unchanged OUTER certificate determine acceptance/convergence.
+    
+    
     info = dict(method='structured_diagonal_pcg',
                 iterations=iterations, status=status,
                 residual_norm=actual_norm, target=target,
@@ -131,7 +131,7 @@ def active_newton_with_info(y, X, th, e, lam):
         return th, e, False, dict(info, reason='near_nonsmooth_group')
     dirs = th[groups[1:]] / norms[:, None]
     design = ActiveDesign(X, groups)
-    # Retain the original small-system branch rather than change every solve.
+    
     if len(v) <= NEWTON_DENSE_LIMIT:
         A = np.hstack([np.vstack((np.zeros((j, p)), X[j:])) for j in groups])
         grad = -2.0 / n * A.T @ e

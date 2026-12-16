@@ -41,3 +41,7 @@ For C.6, run `Rscript appendix/c06/run_one.R appendix/c06 REP RHO` for the four 
 C.11's with-break implementation requires Rcpp and RcppArmadillo with a working compiler, along with the Python numerical requirements. Start with `Rscript appendix/c11/with_break/configure.R SCRATCH 1 200`, then execute the generated setup instructions and summarize the result directory via `appendix/c11/with_break/summarize.R`.
 
 For the historical C.7 T=600 results, run `Rscript appendix/c07/historical_t600/run.R OUTPUT_JSON REP` for reps 1–200 and summarize that directory with `Rscript appendix/c07/historical_t600/summarize.R RESULTS`. The historical experiment is separate from reruns for a changed design.
+
+Normalized source copies intentionally omit comments. C.12's original production baseline worker verifies code byte hashes and requires the matching unmodified archive and input bank. Do not mix those original manifests with this checkout.
+
+For C.12's ratio-only Design S comparison, run `Rscript --vanilla appendix/c12/ratio/run.R REP OUTPUT_DIRECTORY` for reps 1–200 and `Rscript --vanilla appendix/c12/ratio/summarize_fits.R OUTPUT_DIRECTORY` to aggregate. The standalone driver regenerates the design inputs.

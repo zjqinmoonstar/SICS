@@ -1,5 +1,5 @@
-#!/usr/bin/env Rscript
-# Rscript simulation/table2/aggregate.R RECORD_DIRECTORY_OR_COMBINED_CSV OUTPUT_CSV
+
+
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 2L, !file.exists(args[[2L]]))
 if (dir.exists(args[[1L]])) {

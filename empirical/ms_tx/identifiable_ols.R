@@ -1,4 +1,4 @@
-# Drop-in final OLS identifiability audit. Selection/regime/tuning code unchanged.
+
 post_ols <- function(x,y,xp,support) {
  support<-sort(unique(as.integer(support)));xx<-x[,support,drop=FALSE];xt<-as.numeric(xp[support]);D<-if(INTERCEPT)cbind(1,xx)else xx;dt<-if(INTERCEPT)c(1,xt)else xt
  if(!ncol(D))return(list(prediction=0,beta=numeric(),intercept=0,support=support,verification_error=0,fit_type='zero_prediction',identifiability=list(rank=0,columns=0,relative_residual=0,QR_gap=0,fit_gap=0)))

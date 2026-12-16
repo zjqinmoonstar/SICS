@@ -1,7 +1,7 @@
-# Historical T=600 cohort underlying the reported C.7 table.
+
 m14_generate <- function(T,jump_scale,seed) {
  RNGkind('L\'Ecuyer-CMRG','Inversion','Rejection');set.seed(seed)
- # z has stationary covariance Sigma, AR coefficient .25; no burn-in needed.
+
  pz<-24L;pw<-24L;rF<-4L;rho<-.25
  Sigma<-outer(1:pz,1:pz,function(i,j).25^abs(i-j));C<-chol(Sigma)
  Z<-matrix(0,T,pz);Z[1,]<-drop(rnorm(pz)%*%C)
@@ -13,7 +13,7 @@ m14_generate <- function(T,jump_scale,seed) {
  W<-F%*%t(Lambda)+E;X<-cbind(Z,W)
  u<-numeric(T);u[1]<-rnorm(1)
  if(T>1L)for(t in 2:T)u[t]<-.2*u[t-1]+sqrt(1-.2^2)*rnorm(1)
- # Rows contain z[2,7,13,20], then the two cointegrating contrast amplitudes.
+
  B<-rbind(c(.7,.8,.6,.7,.55,.50),c(1.1,.5,.9,.4,.85,.75),
           c(.65,.85,.55,.8,.50,.45))
  B<-sweep(jump_scale*sweep(B,2,B[1,],'-'),2,B[1,],'+')

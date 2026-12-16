@@ -1,4 +1,4 @@
-# Table 3 uses the 27 no-break designs numbered 31--57 in the original job plan.
+
 design44 <- function(cfg) {
   stopifnot(cfg %in% 31:57)
   j <- cfg - 31L
@@ -26,7 +26,7 @@ data_study <- function(cfg, raw, validation = FALSE) {
   dat$study_configuration <- cfg
   dat
 }
-# Ten consecutive folds for the SLasso benchmark, as in the original comparison.
+
 foldid_vec <- function(TT, k) {
   stopifnot(TT >= k, k >= 1L)
   ceiling(seq_len(TT) / (TT / k))

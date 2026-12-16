@@ -1,4 +1,4 @@
-# Usage: Rscript summarize.R OUTPUT_DIRECTORY
+
 args <- commandArgs(TRUE)
 stopifnot(length(args)==1L)
 out <- args[1L]; rows <- list()

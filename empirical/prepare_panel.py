@@ -17,8 +17,8 @@ def prepare(source):
     dates = pd.to_datetime(data.iloc[:, 0], format="%m/%d/%Y", errors="coerce")
     data = data.loc[dates.notna(), codes.index].copy()
     data.index = pd.DatetimeIndex(dates.dropna(), name="raw_month")
-    # Archive convention: codes 4 and 5 both used log levels. This intentionally
-    # does not implement the generic FRED-MD tcode-5 recommendation.
+    
+    
     transformed = {}
     for col, code in codes.items():
         v = pd.to_numeric(data[col], errors="coerce")
@@ -34,7 +34,7 @@ def prepare(source):
             for i, j in zip(*np.where(frame.isna()))}
     if gaps != {("2020-04-01", "CP3Mx"), ("2020-04-01", "COMPAPFFx")}:
         raise ValueError(f"Unexpected gaps: {gaps}")
-    # The archived pre-interpolation panel was rounded to ten significant digits.
+    
     frame = frame.apply(lambda col: col.map(
         lambda value: float(f'{value:.10g}') if pd.notna(value) else value))
     for name in ("CP3Mx", "COMPAPFFx"):

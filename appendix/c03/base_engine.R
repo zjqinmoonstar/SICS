@@ -1,4 +1,4 @@
-# Standardized deletion scores for the reported pooled and blockwise SICS.
+
 blockdev_loss <- function(X,Y,tolerance=1e-10) {
   xc <- sweep(X,2,colMeans(X),"-")
   scales <- sqrt(colSums(xc^2));stopifnot(all(scales>.Machine$double.eps))

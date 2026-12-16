@@ -5,11 +5,11 @@ split_penalties_v5<-function(a1,n_fit){base_penalty<-a1*sqrt(n_fit);list(base_pe
 select_joint<-function(y,X,full_screen){
  a1_scale<-origin_a1_scale(y)
  n<-length(y);outer<-c(fold30(n,5L),fold30(n,10L))
- # Each outer training sample selects d using only its own nested screen30 folds.
+
  screens<-lapply(outer,function(f)screen30(y[f$train],X[f$train,,drop=FALSE]))
  ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
  ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-seq(.05,1,.05)*a1_scale
- # Only sample sizes actually used for RCRS, with their own screening dimensions.
+
  legal<-vapply(ahs,function(a)floor(a*n^.2)>full_screen$d+1L && 2*floor(a*n^.2)<=n && all(floor(a*sizes^.2)>ds+1L & 2*floor(a*sizes^.2)<=sizes),logical(1))
  ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')
  hg<-expand.grid(ah=ahs,Ch=Chs);grid<-expand.grid(hindex=seq_len(nrow(hg)),a1=a1s);grid$ah<-hg$ah[grid$hindex];grid$Ch<-hg$Ch[grid$hindex]
@@ -24,7 +24,7 @@ select_joint<-function(y,X,full_screen){
    rss<-path_rss(yy,xx,pp);z<-xx[,pp$selected,drop=FALSE];memo<-new.env(parent=emptyenv())
    rr<-function(bp){key<-paste0('bp:',paste(sort(bp),collapse=','));if(!exists(key,memo,inherits=FALSE))assign(key,new_segment_rss(yy,z,bp),memo);get(key,memo)}
    for(j in ids)tryCatch({
-    pen<-split_penalties_v5(grid$a1[j],length(yy));rho<-pen$rho;omega1<-pen$omega1;rc<-ratio_count(rss,rho);bp<-sort(head(pp$order,rc$q));ic<-list(kept=bp,disabled=TRUE) # no IC1 in any joint-CV fold
+    pen<-split_penalties_v5(grid$a1[j],length(yy));rho<-pen$rho;omega1<-pen$omega1;rc<-ratio_count(rss,rho);bp<-sort(head(pp$order,rc$q));ic<-list(kept=bp,disabled=TRUE)
     pts<-c(1L,ic$kept,length(yy)+1L);regs<-lapply(seq_len(length(pts)-1L),function(s){ix<-pts[s]:(pts[s+1L]-1L);fit<-new_ols(yy[ix],z[ix,,drop=FALSE]);if(!fit$ok)stop('JOINT_POST_IC1_OLS_FAILED');list(selected=pp$selected,fit=fit)})
     fit<-list(breaks=ic$kept,regimes=regs);prediction<-acc_predict(fit,X[f$validation,,drop=FALSE],f$train,f$validation);loss<-mean((y[f$validation]-prediction)^2);stopifnot(is.finite(loss))
     L[j,k]<-loss;Q[j,k]<-length(ic$kept)

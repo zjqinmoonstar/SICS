@@ -2,8 +2,8 @@ args<-commandArgs(TRUE);base<-args[1];source(file.path(base,'vendor_r06.R'));lib
 mode<-'nested'
 score_cache<-new.env(parent=emptyenv())
 select_ch<-function(centers,scores,h,Ch,n){
- # Submitted U(S,r): [s-r,s+r), includes boundaries 1,n.
- # Integer tenths avoid floating ambiguity at exact grid boundaries.
+
+
  ct<-10L*centers;radius<-as.integer(round(10*Ch))*h
  available<-rep(TRUE,length(centers))
  for(b in c(1L,n))available[ct>=10L*b-radius & ct<10L*b+radius]<-FALSE
@@ -62,7 +62,7 @@ select_h<-function(y,X,d,method,ahs=seq(5,12,.5),Chs=seq(1.5,2,.1)){
   loss<-matrix(Inf,length(ahs),length(outer));chosen_q<-matrix(NA_integer_,length(ahs),length(outer))
   for(k in seq_along(outer)){
    f<-outer[[k]];yy<-y[f$train];xx<-X[f$train,,drop=FALSE];inner<-fold30(length(yy),5L)
-   # Inner labels never use outer validation outcomes. q is chosen separately for each h.
+
    for(j in seq_along(ahs)){
     if(is.null(paths[[k]][[j]]))next
     il<-matrix(Inf,11L,5L)
@@ -85,7 +85,7 @@ select_a1<-function(y,X,hcv,a1s=seq(2.5,13,1.5)){
  }
  scores<-rowMeans(L);good<-which(is.finite(scores));if(!length(good))stop('NO_VALID_A1')
  best<-good[order(scores[good],a1s[good])[1]]
- # Heuristic 1-SE tolerance across dependent validation folds; not an inferential CI.
+
  se<-sd(L[best,])/sqrt(ncol(L));eligible<-good[scores[good]<=scores[best]+se]
  Q<-matrix(NA_integer_,length(a1s),length(hcv$outer))
  for(k in seq_along(hcv$outer)){f<-hcv$outer[[k]];p<-hcv$paths[[k]];rss<-path_rss(y[f$train],X[f$train,,drop=FALSE],p)
@@ -103,7 +103,7 @@ fit_A<-function(dat){T<-length(dat$y)
  bp0<-bp
  phase<-'IC1';z<-dat$X[,p$selected,drop=FALSE];objective<-function(b)new_segment_rss(dat$y,z,b)+length(b)*rho
  ic1<-new_delete(bp0,objective);bp<-ic1$kept
- # Independent base-R QR reconstruction of the complete greedy deletion path.
+
  independent<-function(b){pt<-c(1L,sort(b),T+1L);sum(vapply(seq_len(length(pt)-1L),function(k){ix<-pt[k]:(pt[k+1L]-1L);a<-cbind(1,z[ix,,drop=FALSE]);q<-qr(a,tol=1e-10);stopifnot(q$rank==ncol(a));sum(qr.resid(q,dat$y[ix])^2)},numeric(1)))+length(b)*rho}
  current<-sort(bp0);indpath<-list(current)
  while(length(current)){v<-vapply(seq_along(current),function(j)independent(current[-j]),numeric(1));j<-which.min(v);if(v[j]>independent(current))break;current<-current[-j];indpath[[length(indpath)+1L]]<-current}

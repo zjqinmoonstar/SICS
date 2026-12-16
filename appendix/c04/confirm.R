@@ -1,4 +1,4 @@
-# Usage: Rscript confirm.R OUTPUT_DIRECTORY RHO_INDEX [REPLICATIONS]
+
 args <- commandArgs(TRUE)
 stopifnot(length(args)%in%c(2L,3L))
 here <- dirname(normalizePath(sub("^--file=","",grep("^--file=",commandArgs(),value=TRUE)[1L]),winslash="/"))

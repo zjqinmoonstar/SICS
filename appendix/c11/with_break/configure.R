@@ -1,4 +1,4 @@
-# Usage: Rscript configure.R OUTPUT_DIRECTORY [FIRST_REP LAST_REP]
+
 args<-commandArgs(TRUE);stopifnot(length(args)%in%c(1L,3L))
 here<-dirname(normalizePath(sub("^--file=","",grep("^--file=",commandArgs(),value=TRUE)[1L]),winslash="/"))
 root<-path.expand(args[1L]);dir.create(root,recursive=TRUE,showWarnings=FALSE)

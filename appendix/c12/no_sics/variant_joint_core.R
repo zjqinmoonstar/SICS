@@ -1,12 +1,12 @@
 source(file.path(base,'A_core.R'))
 select_joint<-function(y,X,full_screen){
  n<-length(y);outer<-c(fold30(n,5L),fold30(n,10L))
- # Each outer training sample selects d using only its own nested screen30 folds.
+
  screens<-lapply(outer,function(f)screen30(y[f$train],X[f$train,,drop=FALSE]))
  ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
  ahs<-ADAPTER_AHS;Chs<-seq(1.5,2,.1);a1s<-seq(2.5,13,1.5)
- # Preserve the frozen A inner-size legality restriction, and also require legality
- # for the genuinely training-only screening dimensions used in this experiment.
+
+
  legacy_sizes<-c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
  legal<-vapply(ahs,function(a)all(floor(a*legacy_sizes^.2)>full_screen$d+1L & 2*floor(a*legacy_sizes^.2)<=legacy_sizes) && all(floor(a*sizes^.2)>ds+1L),logical(1))
  ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')
@@ -42,7 +42,7 @@ fit_A<-function(dat){T<-length(dat$y)
  bp0<-bp
  phase<-'IC1';z<-dat$X[,p$selected,drop=FALSE];objective<-function(b)new_segment_rss(dat$y,z,b)+length(b)*rho
  ic1<-new_delete(bp0,objective);bp<-ic1$kept
- # Independent base-R QR reconstruction of the complete greedy deletion path.
+
  independent<-function(b){pt<-c(1L,sort(b),T+1L);sum(vapply(seq_len(length(pt)-1L),function(k){ix<-pt[k]:(pt[k+1L]-1L);a<-cbind(1,z[ix,,drop=FALSE]);q<-qr(a,tol=1e-10);stopifnot(q$rank==ncol(a));sum(qr.resid(q,dat$y[ix])^2)},numeric(1)))+length(b)*rho}
  current<-sort(bp0);indpath<-list(current)
  while(length(current)){v<-vapply(seq_along(current),function(j)independent(current[-j]),numeric(1));j<-which.min(v);if(v[j]>independent(current))break;current<-current[-j];indpath[[length(indpath)+1L]]<-current}

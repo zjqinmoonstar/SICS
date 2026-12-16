@@ -1,4 +1,4 @@
-# Development component. OLS includes an unpenalized intercept by centering.
+
 new_ols <- function(y,X) {
  X<-as.matrix(X);n<-length(y);p<-ncol(X)
  if(nrow(X)!=n || n<=p+1L || any(!is.finite(c(y,X))))return(list(ok=FALSE,rss=Inf,reason='sample'))

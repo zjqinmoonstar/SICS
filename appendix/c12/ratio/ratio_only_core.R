@@ -1,12 +1,9 @@
 source(file.path(base,'A_core.R'))
 select_joint<-function(y,X,full_screen){
  n<-length(y);outer<-c(fold30(n,5L),fold30(n,10L))
- # Each outer training sample selects d using only its own nested screen30 folds.
  screens<-lapply(outer,function(f)screen30(y[f$train],X[f$train,,drop=FALSE]))
  ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
  ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-if(RATIO_ENABLED)seq(2.5,13,1.5)else 0
- # Preserve the frozen A inner-size legality restriction, and also require legality
- # for the genuinely training-only screening dimensions used in this experiment.
  legacy_sizes<-c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
  legal<-vapply(ahs,function(a)all(floor(a*legacy_sizes^.2)>full_screen$d+1L & 2*floor(a*legacy_sizes^.2)<=legacy_sizes) && all(floor(a*sizes^.2)>ds+1L),logical(1))
  ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')

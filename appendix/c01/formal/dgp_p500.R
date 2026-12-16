@@ -1,9 +1,9 @@
-# New runtime experiment from the UNMODIFIED paper's DGP1, not archived-table recovery.
+
 new_above_data <- function(seed,p) {
   set.seed(seed);n<-400L;jp<-2L
   stopifnot(p == 500L);pz<-pw<-as.integer(p/2);rF<-floor((jp+3)*log(n))+1L
   stopifnot(pz+pw>n,pw-rF>=2L)
-  # Independent innovations; the extra u observation implements y_(t+1).
+
   u<-rnorm(n+1L,sd=sqrt(2));v<-matrix(rnorm(n*rF,sd=sqrt(2)),n,rF)
   e<-matrix(rnorm(n*pw,sd=sqrt(2)),n,pw);ez<-matrix(rnorm(n*pz,sd=sqrt(2)),n,pz)
   F<-apply(v,2,cumsum)

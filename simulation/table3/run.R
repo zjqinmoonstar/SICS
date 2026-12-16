@@ -1,6 +1,6 @@
-#!/usr/bin/env Rscript
-# Rscript simulation/table3/run.R CONFIGURATION OUT [REPS]
-# CONFIGURATION is 31..57; REPS defaults to 1..200, or give comma-separated IDs.
+
+
+
 argv <- commandArgs(TRUE)
 stopifnot(length(argv) %in% 2:3)
 cfg <- as.integer(argv[[1L]])

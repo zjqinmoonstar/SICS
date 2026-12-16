@@ -1,4 +1,4 @@
-# Source: archived frozen generator 2026-11-06; formal later Case A/B/AB only (200 each).
+
 args<-commandArgs(TRUE);base<-args[1];stopifnot(length(args) %in% c(1L,2L)); maxrep<-if(length(args)==2L) as.integer(args[2]) else 200L;stopifnot(maxrep %in% 1:200);library(jsonlite);library(digest)
 dir.create(file.path(base,'inputs'),showWarnings=FALSE)
 RNGkind("L'Ecuyer-CMRG","Inversion","Rejection")

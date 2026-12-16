@@ -1,7 +1,7 @@
-#!/usr/bin/env Rscript
-# Generate the formal Table 1 simulations with their original seed plan.
-# Rscript simulation/table1/run.R CELL OUT [REPS] [--save-fits], defaults to the full 200-draw cell.
-# Cells 1..27: T = 400,500,600, with jp = 2,3,4 and DGP = 1,2,3 nested in that order.
+
+
+
+
 argv <- commandArgs(TRUE)
 keep_fits <- "--save-fits" %in% argv
 argv <- argv[argv != "--save-fits"]

@@ -1,5 +1,5 @@
-# Usage: Rscript appendix/c01/formal/run.R P REPLICATION OUT_DIR [ARCHIVED_INPUT_RDS]
-# The optional archive input is for auditing an already recorded design draw.
+
+
 args <- commandArgs(TRUE)
 if(length(args) < 3L || length(args) > 4L || !all(grepl("^[0-9]+$",args[1:2]))) {
   stop("Usage: Rscript run.R P REPLICATION OUT_DIR [ARCHIVED_INPUT_RDS]")

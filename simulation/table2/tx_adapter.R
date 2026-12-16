@@ -1,5 +1,5 @@
-# The wrapper used for the reported TX fits. The six author-supplied TX
-# R files are dependency inputs, kept outside this repository.
+
+
 rss_tx<-function(y,X){z<-crossprod(X,y);as.numeric(crossprod(y)-crossprod(z,ginv(crossprod(X))%*%z))}
 replace_call<-function(expr,old,new){
  if(identical(expr,old))return(new)

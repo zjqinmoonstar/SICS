@@ -1,4 +1,4 @@
-# Verification helpers. No functions execute on source().
+
 assert_close<-function(x,y)stopifnot(length(x)==length(y),all(is.finite(x)),all(is.finite(y)),all(abs(x-y)<=1e-7+1e-8*abs(y)))
 same_int<-function(x,y)stopifnot(identical(as.integer(x),as.integer(y)))
 qr_parts<-function(y,X,cols,bp){

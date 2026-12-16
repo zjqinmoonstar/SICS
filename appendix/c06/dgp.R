@@ -1,7 +1,7 @@
-# C.6 input generator, restricted to the 800-run historical T=600 experiment.
-# The formal 7 November joint-estimator archive consumed these data from the
-# 26 October Major10 R06 generator's same-sign, corr=.50 configuration.
-# Preserve its RNG order and archived configuration metadata for reproducibility.
+
+
+
+
 c06_generate <- function(rep, rho) {
   stopifnot(length(rep)==1L, rep %in% 1:200,
             length(rho)==1L, rho %in% c(0,.3,.6,.9))

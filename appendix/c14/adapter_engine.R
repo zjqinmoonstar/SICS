@@ -1,5 +1,5 @@
-# The C.14 reported A/B/AB arms all use SICS and the default full-ratio fit.
-# Route the estimator's nested sources to the same isolated environment.
+
+
 load_engine <- function(root) {
   e <- new.env(parent=globalenv())
   e$base <- root

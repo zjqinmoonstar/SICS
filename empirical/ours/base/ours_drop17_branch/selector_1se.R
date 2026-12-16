@@ -1,6 +1,6 @@
-# Selector transplanted into a testable function from verified reference joint_core.R lines 32-35.
-# original/joint_core_1se_reference.R SHA256 1ff6a8ff97a49f40cf9fab2f205ab430b3576b1e86f3d11b69a797dc0f6fb783.
-# Matches manuscript lines 4370-4385. Grid/legality are NOT transplanted from reference.
+
+
+
 select_1se <- function(grid,L,Q) {
  stopifnot(ncol(L)==10L,identical(dim(L),dim(Q)),nrow(grid)==nrow(L))
  good<-which(rowSums(is.finite(L))==10L)

@@ -1,4 +1,4 @@
-# Usage: Rscript appendix/c01/formal/summarize.R OUT_DIR [SUMMARY_CSV]
+
 args <- commandArgs(TRUE)
 stopifnot(length(args) %in% c(1L,2L))
 root <- normalizePath(args[[1]],winslash="/",mustWork=TRUE)

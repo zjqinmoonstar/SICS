@@ -1,5 +1,5 @@
-# Isolated Leonardi--Buhlmann (2016) equation-based implementation.
-# Sourcing defines functions only. No production input, old engine, or truth is read.
+
+
 
 lb_protocol <- function() list(
   version="LB2016_section5_fixed_grid_v1", paper="https://arxiv.org/html/1601.03704v1",
@@ -38,7 +38,7 @@ lb_lasso_path <- function(y,X,lambda,N=length(y),kkt_tolerance=1e-8) {
   order_lambda<-order(lambda,decreasing=TRUE); descending<-lambda[order_lambda]
   B<-matrix(0,p,length(lambda)); fallback<-0L; solver_error<-NULL
   if(any(y!=0) && any(X!=0)) {
-    # glmnet requires >=2 columns. A dummy zero column cannot affect the objective.
+
     Z<-if(p==1L)cbind(X,0)else X
     g<-tryCatch(glmnet::glmnet(Z,y,alpha=1,lambda=descending*sqrt(N/m)/2,
       standardize=FALSE,intercept=FALSE,thresh=1e-8,maxit=10000000L),error=identity)
@@ -62,7 +62,7 @@ lb_lasso_path <- function(y,X,lambda,N=length(y),kkt_tolerance=1e-8) {
        fallback_count=fallback,solver_error=solver_error)
 }
 
-# Exact feasibility, independent of X, y, lambda, validation, or fitted outcomes.
+
 lb_feasible_intervals <- function(n,minimum,target_k) {
   stopifnot(n>=minimum,minimum>=1,all(target_k>=1),all(target_k*minimum<=n))
   eligible<-matrix(FALSE,n,n)
@@ -78,7 +78,7 @@ lb_feasible_intervals <- function(n,minimum,target_k) {
   eligible
 }
 
-# Stream all intervals usable in a complete requested-k partition. No outcome pruning.
+
 lb_interval_dp <- function(y,X,lambda,minimum,K,validation_y=NULL,validation_X=NULL,
                            progress=NULL,kkt_tolerance=1e-8,target_k=seq_len(K),prune=TRUE) {
   lb_assert_data(y,X); n<-length(y); L<-length(lambda)
@@ -157,7 +157,7 @@ lb_fit <- function(y,X,protocol=lb_protocol(),progress=NULL) {
                      kkt_tolerance=protocol$numerical$kkt_tolerance)
     path[ix,]<-matrix(q$beta[,1L],length(ix),ncol(X),byrow=TRUE); fits[[j]]<-q
   }
-  # Recomputed coefficients must reproduce the fixed-k objective to numerical tolerance.
+
   actual<-sum(vapply(fits,function(q)q$rss,numeric(1)))/n
   stopifnot(abs(actual-part$rss_over_N)<=1e-8*max(1,abs(actual)))
   list(path=path,intercepts=rep(0,n),breaks=part$breaks,partition=part,fits=fits,

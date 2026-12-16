@@ -6,8 +6,8 @@ from pathlib import Path
 def fit(D,y,x,groups):
     yscale=np.linalg.norm(y); assert yscale>0
     yy=y/yscale
-    # Accurate default Moore-Penrose OLS on the original coefficient scale.
-    # Group scale and spectral rotations below are solver preconditioners only.
+    
+    
     ls0,_,rank,_=np.linalg.lstsq(D,yy,rcond=None)
     R=yy-D@ls0; s2=(R@R)/(len(yy)-rank); assert s2>0
     p=D.shape[1]; group_sizes=np.array([len(ix) for ix in groups])
@@ -32,7 +32,7 @@ def fit(D,y,x,groups):
         nz=np.linalg.norm(z)
         if nz<=t: return np.zeros_like(z)
         a=q.T@z
-        # strictly monotone dual-norm equation, root in (0, hi].
+        
         hi=max(eg[-1]*t/(nz-t),1e-18)
         lo=0.
         for _ in range(52):
@@ -76,7 +76,7 @@ def fit(D,y,x,groups):
                     if inc<=mult*merit:
                         b=bb; break
         raise RuntimeError(('agLASSO KKT',lam,res))
-    # Deterministic grid; paper supplies criteria but no numeric grid.
+    
     fractions=np.r_[np.geomspace(1.,1e-5,81),0.]
     b=np.zeros(p); results=[]
     for ind,f in enumerate(fractions):
@@ -96,7 +96,7 @@ def fit(D,y,x,groups):
     _,v,d,lam,kkt=results[j]; bh=v/sc*yscale
     pred=x@bh
     assert abs(pred-(x/sc)@v*yscale)<1e-11
-    # SVD check of selected-fit prediction uniqueness under rank deficiency.
+    
     fproj=0.
     if fractions[j]==0 and rank<p:
         _,_,vh=np.linalg.svd(D,full_matrices=False)

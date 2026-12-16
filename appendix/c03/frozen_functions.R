@@ -1,4 +1,4 @@
-# Data generation and screening shared by the reported C.3–C.4 designs.
+
 codex_assert <- function(condition, message) {
   if (!isTRUE(condition)) stop(message, call. = FALSE)
 }
@@ -29,7 +29,7 @@ codex_generate <- function(configuration, seed) {
   codex_assert(pz >= 8 && pw >= 8 && rF > 0 && rF <= pw-2, "Invalid DGP dimensions")
   points <- c(1L, sort(cfg$breaks), T+1L)
   codex_assert(all(diff(points)>1), "True regimes must contain at least two observations")
-  # Innovations have variance 2; AR coefficients are fixed over time within a draw.
+
   ez <- sqrt(2)*codex_gaussian_correlated(T,pz,cfg$rho)
   e <- sqrt(2)*codex_gaussian_correlated(T,pw,cfg$rho)
   v <- sqrt(2)*matrix(rnorm(T*rF),T,rF)
@@ -56,7 +56,7 @@ codex_generate <- function(configuration, seed) {
     beta[pz+seq_len(8),regime] <- coint_amp
   }
   if (cfg$scenario == "sign_reversal") {
-    # Keep other active coordinates nonzero in the pooled regression.
+
     beta[active_z[1],] <- rep(c(1,-1),length.out=ncol(beta))
   }
   if (cfg$scenario == "short_regime") {
@@ -64,7 +64,7 @@ codex_generate <- function(configuration, seed) {
     beta[active_z[1], min(2,ncol(beta))] <- 1
   }
   if (cfg$scenario == "surrogate") {
-    # Coordinate 1 is inactive; approximate reconstruction of active_z[1].
+
     rho <- cfg$surrogate_rho
     codex_assert(abs(rho)<1,"Surrogate correlation must be less than one")
     X[,1] <- rho*X[,active_z[1]]+sqrt(1-rho^2)*sqrt(var(X[,active_z[1]]))*rnorm(T)

@@ -1,4 +1,4 @@
-# Usage: Rscript run.R OUTPUT_JSON REPLICATION
+
 argv<-commandArgs(TRUE)
 stopifnot(length(argv)==2L)
 dest<-argv[1L];rep_id<-as.integer(argv[2L]);stopifnot(rep_id%in%1:200)

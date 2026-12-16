@@ -13,12 +13,12 @@
   ],
   "verified_against_20261107_frozen_core": "Major18_09_CURRENT_JOINT_20261107/frozen_core",
   "bundle_file": "R/scheme_A.R",
-  "bundle_sha256": "d5479c9e490de29327d2366ebcfffe7802b70eb4873a4ca770082ff899d6191e",
+  "bundle_sha256": "561958ecbc08392636ab4169054a3b6d29176d8c45f42d2eece98177851d6b8e",
   "transformations": [
     "Remove commandArgs/base and file source loaders",
     "Inline files in original load order",
     "Retain library(jsonlite), mode, candidates_new and a fresh score_cache",
-    "Do not rewrite or prune any function definition; the final joint-CV fit_A overrides the older definition as before"
+    "Remove language comments from published R and Python sources without changing executable syntax trees."
   ],
   "algorithm_prefix_sha256": "c3b2c81dba27efead273e5c11a6895e4149ba57b423555e77e5e315a9303094c",
   "algorithm_function_names": [
@@ -69,7 +69,7 @@
     "export_inputs.R": "4a1bac521a275a27a50bfc59beea7284d8fed9736f9d3a70ca6e6164fae8cc3b"
   },
   "main_file": "main.R",
-  "main_sha256": "763c6a69d6a3bd772d5350106beb4cfe4180a0dffce4d60fe6cca3bfbf9aef71",
+  "main_sha256": "8a35848650b486ab079e9d1db71855ccbc6c126c2977d797458583b455f44c81",
   "driver_interface": "Full DGP configuration or complete simulated draw -> criteria and per-DGP summaries; original algorithm prefix unchanged",
   "criteria_caveat": "RMSE_current preserves worker/report; RMSE_paper_formula_Rc separately implements full-vector displayed formula with explicit Rc denominator",
   "runtime_tested_bundle_sha256": "6b8ca6e726b32c4e7762cf7b7c921836598bf8f2b70deeb40cff675efb57164a",
@@ -79,5 +79,10 @@
     "crlf_lines_normalized": 306,
     "parsed_expressions_identical": true,
     "scope": "Line endings only; all dynamic tests refer to the byte hash before normalization; R expressions after normalization were rechecked identical."
-  }
+  },
+  "published_driver_sha256": {
+    "main.R": "8a35848650b486ab079e9d1db71855ccbc6c126c2977d797458583b455f44c81",
+    "simulation/table1/run.R": "4df46d0b0ed0950dddf88a477a3d0b4ef668743755698f48767ad9dbf44067c0"
+  },
+  "comment_removal": "Published R and Python sources were lexically stripped; archived source hashes retain their original historical scope."
 }

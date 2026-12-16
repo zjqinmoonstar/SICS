@@ -1,4 +1,4 @@
-# Formal p32 with-break experiment: SICS, TX interface and SICS+BP.
+
 candidates_new <- c(1.75, 1.8, 1.85, 1.9, 1.95, 2, 2.05, 2.1, 2.15, 2.2, 2.25, 2.3)
 
 new_ols <- function(y, X) {

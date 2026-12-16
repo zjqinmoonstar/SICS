@@ -41,7 +41,7 @@ def main():
     py("far/run.py", panel, out / "far.csv")
     files = [out / x for x in ("ar1.csv", "pcr_rw.csv", "far.csv")]
 
-    # The jobs are independent by origin and horizon; produce a separate file per shard.
+    
     def shards(n):
         count = min(a.workers, n)
         return [(n*i//count + 1, n*(i+1)//count) for i in range(count)]

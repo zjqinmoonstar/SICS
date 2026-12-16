@@ -1,8 +1,8 @@
-# New code written by Codex for Reviewer 1.
-# All reusable R functions for the new review experiments belong in this file.
-# No archived numerical script is overwritten or sourced by these algorithms.
-# Indices: breaks are the first observations of new regimes; [s,l) is half-open.
-# A new, explicitly documented protocol; NOT a claim of legacy-result replication.
+
+
+
+
+
 
 codex_assert <- function(condition, message) {
   if (!isTRUE(condition)) stop(message, call. = FALSE)
@@ -34,7 +34,7 @@ codex_generate <- function(configuration, seed) {
   codex_assert(pz >= 8 && pw >= 8 && rF > 0 && rF <= pw-2, "Invalid DGP dimensions")
   points <- c(1L, sort(cfg$breaks), T+1L)
   codex_assert(all(diff(points)>1), "True regimes must contain at least two observations")
-  # Innovations have variance 2; AR coefficients are fixed over time within a draw.
+
   ez <- sqrt(2)*codex_gaussian_correlated(T,pz,cfg$rho)
   e <- sqrt(2)*codex_gaussian_correlated(T,pw,cfg$rho)
   v <- sqrt(2)*matrix(rnorm(T*rF),T,rF)
@@ -63,7 +63,7 @@ codex_generate <- function(configuration, seed) {
     orthogonal <- qr.Q(qr(matrix(rnorm(pw*pw),pw,pw)))
   } else {
     orthogonal <- qr.Q(qr(cbind(q1,q2,matrix(rnorm(pw*(pw-2)),pw,pw-2))))
-    # QR sign conventions do not alter null spaces. Fix the prescribed first vectors.
+
     orthogonal[,1] <- q1; orthogonal[,2] <- q2
   }
   Q <- orthogonal[,seq.int(pw-rF+1,pw),drop=FALSE]
@@ -83,7 +83,7 @@ codex_generate <- function(configuration, seed) {
     } else beta[pz+seq_len(8),regime] <- coint_amp
   }
   if (cfg$scenario == "sign_reversal") {
-    # Keep other active coordinates nonzero in the pooled regression.
+
     beta[active_z[1],] <- rep(c(1,-1),length.out=ncol(beta))
   }
   if (cfg$scenario == "target_constant") beta[active_z[1],] <- 1
@@ -96,7 +96,7 @@ codex_generate <- function(configuration, seed) {
     beta[1,seq(2,ncol(beta),by=2)] <- 1
   }
   if (cfg$scenario == "surrogate") {
-    # Coordinate 1 is inactive; approximate reconstruction of active_z[1].
+
     rho <- cfg$surrogate_rho
     codex_assert(abs(rho)<1,"Surrogate correlation must be less than one")
     X[,1] <- rho*X[,active_z[1]]+sqrt(1-rho^2)*sqrt(var(X[,active_z[1]]))*rnorm(T)

@@ -1,6 +1,6 @@
-#!/usr/bin/env Rscript
-# Rscript simulation/table2/run.R CONFIGURATION REP TX_SOURCE_DIRECTORY OUTPUT_DIRECTORY
-# Each fresh draw is used by both methods; no stored result is read.
+
+
+
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 4L)
 cfg <- as.integer(args[[1L]])

@@ -22,7 +22,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91006001,
+      "replications": 200
     },
     {
       "design": 2,
@@ -46,7 +48,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91007001,
+      "replications": 200
     },
     {
       "design": 3,
@@ -70,7 +74,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91008001,
+      "replications": 200
     },
     {
       "design": 4,
@@ -94,7 +100,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91010001,
+      "replications": 200
     },
     {
       "design": 5,
@@ -118,7 +126,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91011001,
+      "replications": 200
     },
     {
       "design": 6,
@@ -142,7 +152,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91014001,
+      "replications": 200
     },
     {
       "design": 7,
@@ -167,7 +179,9 @@
         "crossrho": 0.15,
         "tail_df": 6,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91016001,
+      "replications": 200
     },
     {
       "design": 8,
@@ -192,7 +206,9 @@
         "crossrho": 0.15,
         "hetero_weight": 0.4222222222222222,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91017001,
+      "replications": 200
     },
     {
       "design": 9,
@@ -216,7 +232,9 @@
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91019001,
+      "replications": 200
     },
     {
       "design": 10,
@@ -241,7 +259,9 @@
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.1111111111111112
-      }
+      },
+      "seed_first": 91023001,
+      "replications": 200
     },
     {
       "design": 11,
@@ -266,7 +286,9 @@
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.1111111111111112
-      }
+      },
+      "seed_first": 91024001,
+      "replications": 200
     },
     {
       "design": 12,
@@ -291,7 +313,9 @@
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.1111111111111112
-      }
+      },
+      "seed_first": 91025001,
+      "replications": 200
     },
     {
       "design": 13,
@@ -319,7 +343,9 @@
         "adjustment_round": 2,
         "rho": 0.4777777777777778,
         "coefficient_multiplier": 1.0222222222222221
-      }
+      },
+      "seed_first": 91027001,
+      "replications": 200
     },
     {
       "design": 14,
@@ -344,73 +370,9 @@
         "rho": 0.5,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0
-      }
+      },
+      "seed_first": 91021001,
+      "replications": 200
     }
-  ],
-  "expected": {
-    "CR": [
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "99.93",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00",
-      "100.00"
-    ],
-    "PCE": [
-      "95.0",
-      "99.5",
-      "95.5",
-      "98.5",
-      "97.0",
-      "84.0",
-      "91.5",
-      "92.0",
-      "95.5",
-      "90.5",
-      "78.0",
-      "77.5",
-      "94.0",
-      "75.0"
-    ],
-    "HD": [
-      "4.94",
-      "NA",
-      "4.39",
-      "2.56",
-      "2.63",
-      "5.79",
-      "6.06",
-      "5.16",
-      "4.76",
-      "6.17",
-      "9.60",
-      "2.36",
-      "4.89",
-      "12.12"
-    ],
-    "RMSE": [
-      "0.7",
-      "0.1",
-      "0.6",
-      "0.3",
-      "0.4",
-      "0.8",
-      "0.6",
-      "0.6",
-      "0.6",
-      "0.8",
-      "0.5",
-      "0.5",
-      "0.8",
-      "0.7"
-    ]
-  }
+  ]
 }

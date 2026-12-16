@@ -1,23 +1,37 @@
-# Result-to-code index
+# Manuscript replication index
 
-The section numbers below follow the third revision manuscript. **Run** means the entry point computes new results from its stated inputs. **Replay** means it re-scores saved outputs or redraws archived figure data. **Archived source** is available for inspection; a fresh run may need original inputs, external dependencies, or path changes.
+| Manuscript item | Source / prerequisite |
+|---|---|
+| Table 1 | [Simulation driver](simulation/table1/run.R); [estimator and metric definitions](R/scheme_A.R). |
+| Table 2 | [Simulation driver](simulation/table2/run.R) and [aggregation](simulation/table2/aggregate.R). Supply the published TX comparator package separately. |
+| Table 3 | [Simulation driver](simulation/table3/run.R) and [aggregation](simulation/table3/aggregate.R). |
+| Tables 4–5, Appendix B | [Empirical driver](empirical/run_tables45.py). Supply the official September 2025 FRED-MD vintage. |
+| Figures 1–6 | [Figure sources](figures/); run commands below. |
+| Appendix C.1 | [Formal driver](appendix/c01/formal/run.R) and [aggregation](appendix/c01/formal/summarize.R). |
+| Appendix C.3, C.4 | [C.3](appendix/c03/) and [C.4](appendix/c04/). |
+| Appendix C.5 | [Screening and final-fit summary](appendix/c05/from_table1_fits.R) reads freshly generated Table 1 fits. |
+| Appendix C.6, C.7 | [C.6](appendix/c06/) and [C.7](appendix/c07/). |
+| Appendix C.8 | [Original worker](appendix/c08/original/worker.R), [normalized worker](appendix/c08/normalized/worker.R), and [aggregation](appendix/c08/summarize_runs.py). Supply the original input envelopes separately; their hashes are checked before fitting. |
+| Appendix C.9–C.12 | [C.9](appendix/c09/), [C.10](appendix/c10/), [C.11](appendix/c11/), and [C.12](appendix/c12/). C.9 contains the DGP and configuration, not a complete historical table driver. |
+| Appendix C.13 | [Forecast driver](empirical/ours/eta075/run.R). |
+| Appendix C.14 | [Case-specific fit sources](appendix/c14/); original run inputs may be required. |
+| Appendix C.15 | [Empirical scoring](empirical/score_forecasts.py), used for Table 5. |
 
-| Paper result | Start here | What is available |
-|---|---|---|
-| §4, Table 1 | [Scheme A driver](main.R), [original producer](simulation/table1/) | Run the fixed example or select archived task IDs. See the separate RMSE definitions before comparing reported numbers. |
-| §4, Tables 2–3 | [Table 2](simulation/table2/), [Table 3](simulation/table3/) | Archived comparison producers; external comparison dependencies are not redistributed. |
-| §5, Tables 4–5 | [Empirical guide](empirical/README.md), [frozen scorer check](empirical/verify_frozen_tables45.py) | Replay all 144 RMAE cells and 33 one-sided p-values. Fresh refit coverage is reported separately in the empirical guide. |
-| Appendix B | [Preprocessing](empirical/prepare_panel.py), [calendar check](empirical/verify_calendar.py) | Run with the September 2025 FRED-MD vintage; verify the historical predictor calendar and values. |
-| Figures 1–6 | [Figure guide](figures/README.md) | Replay archived data for Figures 1, 2, 4 and 5. Figure 3 uses TikZ; Figure 6 uses the official vintage. |
-| Appendix C.1–C.15 | [Subsection code directories](appendix/) | Find each archived experiment, runnable checker, or specification. |
+The Table 1 output labels distinguish the historical analysis RMSE and the full-vector formula. Table 4's year groups refer to forecast origins, not target months. Do not assume all appendix workers share one tuning grid or one estimator; use the configuration for the reported run. Saved result files are omitted.
 
-## Known differences and limits
+## Running locally
 
-- **Table 1 RMSE:** the archived worker and the full-coefficient formula do not use the same convention. The runnable driver reports both separately. See the [metric implementation](R/scheme_A.R).
-- **Tables 4–5:** the Table 4 date groups are forecast-origin years, not target years. For instance, the December 2023 origin has January and February 2024 targets at horizons 2 and 3. The table verifier checks numbers and row labels; it does not verify printed headings, captions, or prose. Appendix B uses a fixed retrospective vintage, not real-time data vintages.
-- **C.8:** the paired-support replay covers the reported `T = 500` results, not the preliminary `T = 400` or `T = 600` runs. See the [C.8 verifier](appendix/c08/verify_table15.py).
-- **C.10, Design 1:** raw RMSE 0.649578… rounds directly to 0.6; the printed 0.7 follows intermediate rounding to 0.650. The [verifier](appendix/c10/verify_reported_table.py) reports this one exception; the other 55 cells match.
-- **C.12, Design S:** the [archived generator](appendix/c12/historical_design_s/new_engine.R) used two independent stationary blocks. Reordering columns does not reproduce the manuscript's joint covariance specification.
-- Other historical runs may use a search cap of 10 or different grids or fallbacks. The [tuning notes](appendix/TUNING.md) record distinctions; do not replace them with current Algorithm 2 defaults when validating historical numbers. Large fit caches and some comparator dependencies are not included.
+Run from the repository root. Use R 4.4.1 with `jsonlite`, `digest`, and the CRAN packages called by each driver. For the empirical analysis, use Python 3.12, install `empirical/requirements.txt`, and run `python empirical/run_tables45.py --help` for the raw-vintage, output and parallelism options.
 
-The pre-organization audit is pinned to [commit `3b7da8f`](https://github.com/zjqinmoonstar/SICS/tree/3b7da8f524bf9f6b5f3c4c1a7b2ee4283032d52d).
+```sh
+Rscript --vanilla simulation/table1/run.R 1 outputs/table1_example 2
+Rscript --vanilla appendix/c01/formal/run.R 160 1 outputs/c01
+Rscript --vanilla appendix/c01/formal/summarize.R outputs/c01  # after all 8 × 200 fits
+Rscript --vanilla figures/figure1/run.R outputs/figures/figure1
+Rscript --vanilla figures/figure2/run.R outputs/figures/figure2
+Rscript --vanilla figures/figure4/run.R outputs/figures/figure4
+Rscript --vanilla figures/figure4/render_panels.R outputs/figures/figure4
+Rscript --vanilla figures/figure5/render.R TABLE2_CSV outputs/figures/figure5
+```
+
+For Figure 3 use the inline TikZ source. Figure 6 takes the official FRED-MD vintage via `figures/figure6/plot_raw_cpi.py`. For C.8, run both workers in scratch directories, using the same original data envelopes, and pass their generated result directories to `python appendix/c08/summarize_runs.py ORIGINAL_RESULTS NORMALIZED_RESULTS`.

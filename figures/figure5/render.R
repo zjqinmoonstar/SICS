@@ -2,7 +2,13 @@ args <- commandArgs(TRUE)
 stopifnot(length(args) == 2L)
 suppressPackageStartupMessages(library(ggplot2))
 suppressPackageStartupMessages(library(dplyr))
-data <- read.csv(args[1])
+tab <- read.csv(args[1])
+stopifnot(nrow(tab)==30L, all(tab$attempted==200L),
+          !anyDuplicated(tab[c("T", "jp", "m0")]))
+pick <- function(metric, label) {
+  data.frame(T=tab$T,jp=tab$jp,m0=tab$m0,method=label,value=tab[[metric]])
+}
+data <- rbind(pick("ours_PCE","Ours"),pick("tx_PCE","TX"))
 out <- args[2]
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 jp_values <- c(0.3, 0.4, 0.5, 0.6, 0.7)

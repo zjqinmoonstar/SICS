@@ -1,7 +1,0 @@
-args<-commandArgs(TRUE);p<-as.integer(args[1]);i<-as.integer(args[2]);pilot<-length(args)>2
-source('functions.R'); d<-as.character(p);spec<-new_m024_read(file.path(d,'specification.rds'));source(file.path(d,'data.R'))
-ex<-parse(file.path(d,'entry.R'));for(e in ex)if(is.call(e)&&identical(e[[1]],as.name('<-'))&&identical(e[[2]],as.name('fit')))eval(e)
-dat<-new_above_data(2009150200L+i,p)
-if(pilot){ref<-new_m024_read(file.path(d,sprintf('data_p%d_001.rds',p)));stopifnot(max(abs(dat$X-ref$X))<1e-10,max(abs(dat$y-ref$y))<1e-10);dat<-ref}
-f<-fit(dat,fullcheck=pilot || i==21L)
-if(pilot){old<-new_m024_read(file.path(d,sprintf('record_p%d_001.rds',p)))$fit;stopifnot(max(abs(f$scores-old$scores))<1e-8);saveRDS(list(current=f,reference=old),paste0('PILOT_COMPARE_',p,'.rds'));jsonlite::write_json(list(ok=TRUE,p=p,max_score_error=max(abs(f$scores-old$scores)),selected_identical=identical(f$selected,old$selected),CR_difference=f$CR-old$CR,platform_difference_authorized=TRUE),paste0('PILOT_',p,'.json'),auto_unbox=TRUE)}else{dir.create('results',showWarnings=FALSE);prefix<-file.path('results',sprintf('p%d_%03d',p,i));new_m024_write(paste0(prefix,'_data.rds'),dat);new_m024_write(paste0(prefix,'_record.rds'),list(status='complete',p=p,seed=dat$seed,data_sha256=new_m024_hash(paste0(prefix,'_data.rds')),fit=f));jsonlite::write_json(list(ok=TRUE,p=p,rep=i,CR=f$CR),paste0(prefix,'.json'),auto_unbox=TRUE)}

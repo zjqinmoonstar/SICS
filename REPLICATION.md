@@ -10,7 +10,7 @@
 | Appendix C.1 | [Formal driver](appendix/c01/formal/run.R) and [aggregation](appendix/c01/formal/summarize.R). |
 | Appendix C.3, C.4 | [C.3](appendix/c03/) and [C.4](appendix/c04/). |
 | Appendix C.5 | [Screening and final-fit summary](appendix/c05/from_table1_fits.R) reads freshly generated Table 1 fits. |
-| Appendix C.6, C.7 | [C.6](appendix/c06/run_one.R) and [C.7](appendix/c07/). |
+| Appendix C.6, C.7 | [C.6](appendix/c06/run_one.R) and [C.7 historical T=600](appendix/c07/historical_t600/run.R); T=500 requires the original run materials. |
 | Appendix C.8 | [Original worker](appendix/c08/original/worker.R), [normalized worker](appendix/c08/normalized/worker.R), and [aggregation](appendix/c08/summarize_runs.py). Supply the original input envelopes separately; their hashes are checked before fitting. |
 | Appendix C.9–C.12 | [C.9](appendix/c09/), [C.10](appendix/c10/), [C.11](appendix/c11/), and [C.12](appendix/c12/). C.9 contains the DGP and configuration, not a complete historical table driver. |
 | Appendix C.13 | [Forecast driver](empirical/ours/eta075/run.R). |
@@ -39,3 +39,5 @@ For Figure 3 use the inline TikZ source. Figure 6 takes the official FRED-MD vin
 For C.6, run `Rscript appendix/c06/run_one.R appendix/c06 REP RHO` for the four correlation values and reps 1–200; aggregate the resulting JSON lines with `appendix/c06/summarize_runs.py`. For C.14, generate the inputs with `Rscript appendix/c14/generate_inputs.R SCRATCH`, then run `Rscript appendix/c14/run_one.R appendix/c14 SCRATCH DESIGN REP` for A, B and AB (200 replications each) and aggregate via `python appendix/c14/summarize_runs.py SCRATCH`.
 
 C.11's with-break implementation requires Rcpp and RcppArmadillo with a working compiler, along with the Python numerical requirements. Start with `Rscript appendix/c11/with_break/configure.R SCRATCH 1 200`, then execute the generated setup instructions and summarize the result directory via `appendix/c11/with_break/summarize.R`.
+
+For the historical C.7 T=600 results, run `Rscript appendix/c07/historical_t600/run.R OUTPUT_JSON REP` for reps 1–200 and summarize that directory with `Rscript appendix/c07/historical_t600/summarize.R RESULTS`. The historical experiment is separate from reruns for a changed design.

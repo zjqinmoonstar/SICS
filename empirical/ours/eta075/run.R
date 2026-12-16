@@ -29,7 +29,6 @@ f<-function(path){
  p<-setp()
  doq<-function(q,force=FALSE){
   bp<-sort(head(order,q));w<-latest_regime(p,bp)
-  if(!w$feasible)return(list(status='infeasible_latest_regime',prediction=NA_real_,a2=NA_real_,support_size=NA_integer_,latest_months=w$months,source='guard',detail=''))
   cc<-ca[ca$q==q,,drop=FALSE]
   if(nrow(cc)>0L){stopifnot(w$months==cc$latest_months[1],all(cc$prediction==cc$prediction[1]));return(list(status='computed',prediction=cc$prediction[1],a2=cc$a2[1],support_size=cc$support_size[1],latest_months=w$months,source='prior_scan_cache',detail=''))}
   if(!force&&q==oldq)return(list(status='computed',prediction=b$prediction,a2=tail(b$a2,1),support_size=length(b$support),latest_months=w$months,source='archive_old_q',detail=''))

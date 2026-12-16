@@ -1,9 +1,18 @@
+"""Reconstruct the reported MS/TX forecasts from archived supports and breaks."""
+import argparse
+import hashlib
+import json
 from pathlib import Path
-import pandas as pd, numpy as np, json, math, hashlib
-B=Path(__file__).resolve().parent
-R=B.parent.parent/'2026-11-18'
-S=R/'AllMethods_intercept_comparison'/'TXMS_full'
-P=S/'calendar_interpolated.csv'
+
+import numpy as np
+import pandas as pd
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("calendar", type=Path, help="unaltered historical calendar")
+parser.add_argument("archived_selections", type=Path, help="historical combined_results.json")
+parser.add_argument("output", type=Path)
+args = parser.parse_args()
+P = args.calendar
 assert hashlib.sha256(P.read_bytes()).hexdigest()=='9519ccca3eb4174d7c51294971a555a7b8b08771541f5d865d7d6d8763e9ef64'
 p=pd.read_csv(P,float_precision='round_trip')
 y=p.TARGET_Y.to_numpy(); months=p.month_id.to_numpy()
@@ -12,7 +21,7 @@ dates={d:i for i,d in enumerate(p.raw_month)}
 x=p.drop(columns=['TARGET_Y','month_id','raw_month'])
 names={n:i for i,n in enumerate(x.columns)}
 X=x.to_numpy()
-src=[r for r in json.loads((S/'combined_results.json').read_text()) if r['method'] in ['MS','TX'] and r['intercept'] is False]
+src=[r for r in json.loads(args.archived_selections.read_text(encoding='utf-8')) if r['method'] in ['MS','TX'] and r['intercept'] is False]
 assert len(src)==2448 and all(r['status']=='computed' for r in src)
 def fit(x,y,xp,intercept):
  if intercept: x=np.column_stack((np.ones(len(y)),x));xp=np.r_[1.,xp]
@@ -38,16 +47,9 @@ for r in src:
  old,_,_,_=fit(xi,yi,xt,False);gap=abs(old-r['prediction'])
  pred,rank,cols,res=fit(xi,yi,xt,True)
  out.append(dict(method=r['method'],rolling_origin=r['rolling_origin'],h=h,target=r['target'],actual=r['actual'],prediction=pred,replay_gap=gap,rank=rank,cols=cols,relative_null=res,original_prediction=r['prediction'],support=';'.join(a),breaks=';'.join(map(str,bs)),fit_n=len(yi),selection_intercept=False,forecast_intercept=True))
-d=pd.DataFrame(out);d.to_csv(B/'predictions.csv',index=False)
+d=pd.DataFrame(out)
 print(d.groupby('method')[['replay_gap','relative_null']].max()); print(d[d.relative_null>1e-10][['method','rolling_origin','h','relative_null','rank','cols']])
 assert d.replay_gap.max()<1e-8 and d.relative_null.max()<=1e-10
 assert not d.duplicated(['method','rolling_origin','h']).any() and d.groupby(['method','h']).size().eq(408).all()
-m=[]
-for method,k in d.groupby('method'):
- vals=[]
- for lo,hi,n in [('1990','2000',120),('2000','2010',120),('2010','2024',168),('1990','2024',408)]:
-  for h in [1,2,3]:
-   q=k[(k.rolling_origin>=lo)&(k.rolling_origin<hi)&(k.h==h)];assert len(q)==n
-   vals.append(100*math.sqrt(math.fsum(float(z)**2 for z in q.prediction-q.actual)/n))
- m.append((method,vals))
-(B/'new_rows.json').write_text(json.dumps(dict(m),indent=2));print(dict(m))
+args.output.parent.mkdir(parents=True, exist_ok=True)
+d.to_csv(args.output,index=False)

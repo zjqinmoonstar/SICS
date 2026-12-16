@@ -8,6 +8,8 @@ Use the [September 2025 FRED-MD vintage](https://www.stlouisfed.org/-/media/proj
 python -m pip install -r empirical/requirements.txt
 python empirical/prepare_panel.py /path/to/FRED-MD_2025m09.csv outputs/panel.csv
 python empirical/fit_ar1.py outputs/panel.csv outputs/ar1.csv
+python empirical/pcr_rw/run.py outputs/panel.csv outputs/pcr_rw.csv
+python empirical/far/run.py outputs/panel.csv outputs/far.csv
 python empirical/score_forecasts.py /path/to/paired_forecasts.csv outputs/scores
 ```
 
@@ -15,7 +17,7 @@ Table 4 groups results by **forecast-origin year**, not target year. For the Dec
 
 The scoring CSV has columns `method,rolling_origin,h,target,actual,prediction`. Supply Ours and the eleven manuscript benchmarks at all 408 common monthly origins (January 1990–December 2023) for each horizon. It outputs RMAE × 100 and HLZ one-sided p-values (50,000 draws, fixed seed). Scoring does not fit the models. `reproduce_tables45.py` is the archive-specific verification driver, not the portable scorer.
 
-Historical producer code is indexed by method: [Ours](ours/), [MS/TX](ms_tx/), [PCR/SW and rolling OLS](pcr_rw/), [FAR](far/), [adaptive group lasso](aglasso/). These scripts are frozen source, and some use original working directories or require inputs and packages beyond the portable utilities. The frozen forecast matrix is bundled below for scoring replay. Large fit caches, machine-specific launch infrastructure, and some third-party refit dependencies are not bundled.
+Historical producer code is indexed by method: [Ours](ours/), [MS/TX](ms_tx/), [PCR/SW and rolling OLS](pcr_rw/), [FAR](far/), [adaptive group lasso](aglasso/). The PCR, rolling OLS, and FAR commands above refit the reported specifications only: no-intercept PCR and rolling OLS, and no-intercept FAR with one lagged response. Some other historical scripts use original working directories or require inputs and packages beyond the portable utilities. The MS/TX reconstruction can refit the final regressions from the historical calendar and archived supports and breaks: `python empirical/ms_tx/reconstruct.py /path/to/calendar_interpolated.csv /path/to/combined_results.json outputs/ms_tx.csv`. It does not reselect variables or breaks. The frozen forecast matrix is bundled below for scoring replay. Large fit caches, machine-specific launch infrastructure, and some third-party refit dependencies are not bundled.
 
 Ours uses the fixed 104-column dictionary. Widths 1/5/10 are used for screening; widths 5/10 for joint CV. Both CV and final fitting omit IC1. CV uses the historical 0.50 ratio configuration; final prediction retains the selected tuning and applies the 0.75 threshold with the no-break fallback. The response-variance-scaled stabilizer and regime-specific IC2 penalty follow the application settings. The final OLS has an intercept. The AGLASSO row uses eight groups, gamma = 1, a Moore–Penrose pilot, BIC, and direct no-intercept forecasts.
 

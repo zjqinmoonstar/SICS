@@ -9,9 +9,9 @@ json_atomic<-function(f,x){stopifnot(!file.exists(f));tmp<-paste0(f,'.',Sys.getp
 rds_atomic<-function(f,x){stopifnot(!file.exists(f));tmp<-paste0(f,'.',Sys.getpid(),'.tmp');saveRDS(list(payload=x,sha256=digest(x,algo='sha256')),tmp,compress='gzip');stopifnot(file.rename(tmp,f))}
 select44<-function(y,X){s<-screen30(y,X);g<-new_sics(y,X,s$d)$selected;prefix<-list(screen=g,breaks=integer(),actual=list());s3<-reference_cv(y,X,prefix);list(data_sha=digest(list(y=y,X=X),algo='sha256'),screen=s,prefix=prefix,stage3=s3,parameter=list(d=s$d,a2_by_regime=s3$a2,breaks=integer()))}
 metrics44<-function(beta,selected,truth){stopifnot(length(beta)==length(truth));G<-which(truth!=0);list(SSE=sum((beta-truth)^2),selected_error=sqrt(sum((beta[selected]-truth[selected])^2)),recall=mean(G%in%selected),FP=length(setdiff(selected,G)),FN=length(setdiff(G,selected)),size=length(selected),exact=as.integer(setequal(G,selected)))}
-ms_fit<-function(y,X,intercept=TRUE,preflight=FALSE){
+ms_fit<-function(y,X){
  folds<-foldid_vec(nrow(X),10);warn<-character()
- fit<-withCallingHandlers(cv.glmnet(X,y,foldid=folds,standardize=TRUE,intercept=intercept,penalty.factor=rep(1,ncol(X)),keep=TRUE,parallel=FALSE),warning=function(w){warn<<-c(warn,conditionMessage(w));invokeRestart('muffleWarning')})
+ fit<-withCallingHandlers(cv.glmnet(X,y,foldid=folds,standardize=TRUE,intercept=TRUE,penalty.factor=rep(1,ncol(X)),keep=TRUE,parallel=FALSE),warning=function(w){warn<<-c(warn,conditionMessage(w));invokeRestart('muffleWarning')})
  stopifnot(fit$glmnet.fit$jerr==0L,all(is.finite(fit$cvm)),is.finite(fit$lambda.min))
  beta<-as.vector(coef(fit,s=fit$lambda.min));stopifnot(length(beta)==ncol(X)+1L,all(is.finite(beta)))
  list(beta=beta[-1],intercept=beta[1],selected=which(beta[-1]!=0),cv=fit,foldid=folds,warnings=warn)
@@ -38,9 +38,9 @@ audit44<-function(q,dat,replay=FALSE){
 }
 one44<-function(task,validation=FALSE){
  cfg<-31L+(task-1L)%%27L;raw<-1L+(task-1L)%/%27L;dat<-data_study(cfg,raw,validation);st<-proc.time()[3];out<-list();truth<-dat$truth[1,]
- for(m in c('Ours_R06','MS_Slasso_intercept','MS_no_intercept_sensitivity')){
+ for(m in c('Ours_R06','MS_Slasso_intercept')){
   out[[m]]<-tryCatch({
-   if(m=='Ours_R06'){z<-select44(dat$y,dat$X);f<-final32(dat$y,dat$X,z);r<-f$regimes[[1]];b<-numeric(ncol(dat$X));b[r$selected]<-r$fit$beta;a<-list(beta=b,intercept=r$fit$intercept,selected=r$selected,selection=z,fit=f)}else a<-ms_fit(dat$y,dat$X,m=='MS_Slasso_intercept',validation)
+   if(m=='Ours_R06'){z<-select44(dat$y,dat$X);f<-final32(dat$y,dat$X,z);r<-f$regimes[[1]];b<-numeric(ncol(dat$X));b[r$selected]<-r$fit$beta;a<-list(beta=b,intercept=r$fit$intercept,selected=r$selected,selection=z,fit=f)}else a<-ms_fit(dat$y,dat$X)
    a$ok<-TRUE;a$metric<-metrics44(a$beta,a$selected,truth);a
   },error=function(e)list(ok=FALSE,error=conditionMessage(e)))
  }

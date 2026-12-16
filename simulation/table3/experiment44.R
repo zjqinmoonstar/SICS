@@ -1,10 +1,6 @@
 source(file.path(Sys.getenv('R06_ROOT'),'load_r06.R'))
 library(glmnet)
-cfgs<-read.csv(file.path(root,'reference/legacy44_CONFIGURATIONS.csv'))
-generator30<-list(codex_config=codex_config,codex_generate=codex_generate)
-for(e in parse(file.path(root,'reference/legacy44_common.R')))if(is.call(e)&&identical(e[[1]],as.name('<-'))&&identical(e[[2]],as.name('data_study')))eval(e)
-validation_mode<-FALSE
-for(e in parse(file.path(root,'reference/MS_empirical.R')))if(is.call(e)&&as.character(e[[1]])%in%c('<-','=')&&identical(e[[2]],as.name('foldid_vec')))eval(e)
+source(file.path(root,'design.R'))
 json_atomic<-function(f,x){stopifnot(!file.exists(f));tmp<-paste0(f,'.',Sys.getpid(),'.tmp');write_json(x,tmp,auto_unbox=TRUE,digits=17,pretty=TRUE,na='null',null='null');stopifnot(file.rename(tmp,f))}
 rds_atomic<-function(f,x){stopifnot(!file.exists(f));tmp<-paste0(f,'.',Sys.getpid(),'.tmp');saveRDS(list(payload=x,sha256=digest(x,algo='sha256')),tmp,compress='gzip');stopifnot(file.rename(tmp,f))}
 select44<-function(y,X){s<-screen30(y,X);g<-new_sics(y,X,s$d)$selected;prefix<-list(screen=g,breaks=integer(),actual=list());s3<-reference_cv(y,X,prefix);list(data_sha=digest(list(y=y,X=X),algo='sha256'),screen=s,prefix=prefix,stage3=s3,parameter=list(d=s$d,a2_by_regime=s3$a2,breaks=integer()))}
@@ -44,30 +40,12 @@ one44<-function(task,validation=FALSE){
    a$ok<-TRUE;a$metric<-metrics44(a$beta,a$selected,truth);a
   },error=function(e)list(ok=FALSE,error=conditionMessage(e)))
  }
- q<-list(task=task,configuration=cfg,raw=raw,seed=dat$seed,validation=validation,T=length(dat$y),jp=cfgs$jp[cfg],b0=cfgs$b0[cfg],data_sha=digest(dat,algo='sha256'),input_sha=digest(list(y=dat$y,X=dat$X),algo='sha256'),truth=truth,methods=out,elapsed=unname(proc.time()[3]-st),time=as.numeric(Sys.time()))
+ q<-list(task=task,configuration=cfg,raw=raw,seed=dat$seed,validation=validation,T=length(dat$y),jp=design44(cfg)$jp,b0=design44(cfg)$b0,data_sha=digest(dat,algo='sha256'),input_sha=digest(list(y=dat$y,X=dat$X),algo='sha256'),truth=truth,methods=out,elapsed=unname(proc.time()[3]-st),time=as.numeric(Sys.time()))
  audit44(q,dat,validation);q
 }
 commit44<-function(q,folder){
- name<-sprintf('task%05d',q$task);f<-file.path(root,folder,paste0(name,'.rds'));rds_atomic(f,q)
- summary<-q[c('task','configuration','raw','seed','validation','T','jp','b0','data_sha','input_sha','elapsed','time')];summary$methods<-lapply(q$methods,function(a)if(a$ok)list(ok=TRUE,metric=a$metric,selected=a$selected,beta=a$beta,intercept=a$intercept)else a);summary$rds_sha256<-digest(file=f,algo='sha256');summary$source_sha<-Sys.getenv('SOURCE_SHA');json_atomic(file.path(root,folder,paste0(name,'.json')),summary)
+ name<-sprintf('task%05d',q$task);f<-file.path(folder,paste0(name,'.rds'));rds_atomic(f,q)
+ summary<-q[c('task','configuration','raw','seed','validation','T','jp','b0','data_sha','input_sha','elapsed','time')];summary$methods<-lapply(q$methods,function(a)if(a$ok)list(ok=TRUE,metric=a$metric,selected=a$selected,beta=a$beta,intercept=a$intercept)else a);summary$rds_sha256<-digest(file=f,algo='sha256');summary$source_sha<-Sys.getenv('SOURCE_SHA');json_atomic(file.path(folder,paste0(name,'.json')),summary)
 }
-args<-commandArgs(TRUE)
-if(args[1]=='preflight'){
- task<-as.integer(args[2]);q<-one44(task,TRUE);commit44(q,'preflight');stopifnot(all(vapply(q$methods,`[[`,logical(1),'ok')))
-}else if(args[1]=='worker'){
- s<-as.integer(args[2]);deadline<-as.numeric(Sys.getenv('DEADLINE_EPOCH'));estimate<-as.numeric(Sys.getenv('SAMPLE_GUARD_SECONDS','600'));done<-0L
- for(task in seq.int(s,5400L,32L)){
-  if(as.numeric(Sys.time())+estimate>=deadline)break
-  if(file.exists(file.path(root,'STOP_SUBMIT')))break
-  # Storage pause is controlled by the supervisor before the next sample.
-  q<-one44(task,FALSE);commit44(q,'records');done<-done+1L
-  f<-file.path(root,'progress',sprintf('worker%02d.json',s));tmp<-paste0(f,'.tmp');write_json(list(worker=s,done=done,last_task=task,time=as.numeric(Sys.time())),tmp,auto_unbox=TRUE);stopifnot(file.rename(tmp,f))
- }
-}else if(args[1]=='audit'){
- s<-as.integer(args[2]);rows<-list()
- for(task in seq.int(s,5400L,32L)){
-  f<-file.path(root,'records',sprintf('task%05d.rds',task));if(!file.exists(f))next;e<-readRDS(f);stopifnot(identical(e$sha256,digest(e$payload,algo='sha256')));q<-e$payload;dat<-data_study(q$configuration,q$raw,FALSE);audit44(q,dat,FALSE)
-  j<-fromJSON(sub('rds$','json',f),simplifyVector=FALSE);stopifnot(j$rds_sha256==digest(file=f,algo='sha256'));rows[[length(rows)+1L]]<-list(task=task,rds_sha=j$rds_sha256,json_sha=digest(file=sub('rds$','json',f),algo='sha256'))
- }
- json_atomic(file.path(root,'audit',sprintf('shard%02d.json',s)),list(passed=TRUE,rows=rows))
-}else stop('Unknown mode')
+# This file defines the original production fits and per-job output.
+# For fresh runs use run.R; output files are not dependencies.

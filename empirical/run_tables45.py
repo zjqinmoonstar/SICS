@@ -1,4 +1,3 @@
-"""Generate Tables 4-5 from the official September 2025 FRED-MD vintage."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -41,7 +40,7 @@ def main():
     py("far/run.py", panel, out / "far.csv")
     files = [out / x for x in ("ar1.csv", "pcr_rw.csv", "far.csv")]
 
-    
+
     def shards(n):
         count = min(a.workers, n)
         return [(n*i//count + 1, n*(i+1)//count) for i in range(count)]

@@ -1,4 +1,3 @@
-"""Build the aligned FRED-MD forecasting panel from the official vintage."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -17,8 +16,8 @@ def prepare(source):
     dates = pd.to_datetime(data.iloc[:, 0], format="%m/%d/%Y", errors="coerce")
     data = data.loc[dates.notna(), codes.index].copy()
     data.index = pd.DatetimeIndex(dates.dropna(), name="raw_month")
-    
-    
+
+
     transformed = {}
     for col, code in codes.items():
         v = pd.to_numeric(data[col], errors="coerce")
@@ -34,7 +33,7 @@ def prepare(source):
             for i, j in zip(*np.where(frame.isna()))}
     if gaps != {("2020-04-01", "CP3Mx"), ("2020-04-01", "COMPAPFFx")}:
         raise ValueError(f"Unexpected gaps: {gaps}")
-    
+
     frame = frame.apply(lambda col: col.map(
         lambda value: float(f'{value:.10g}') if pd.notna(value) else value))
     for name in ("CP3Mx", "COMPAPFFx"):

@@ -1,4 +1,3 @@
-"""Refit the six Table 4 PCR and rolling-OLS benchmarks (no intercept)."""
 import argparse
 import os
 from pathlib import Path

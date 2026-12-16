@@ -1,6 +1,3 @@
-
-
-
 lb_protocol <- function() list(
   version="LB2016_section5_fixed_grid_v1", paper="https://arxiv.org/html/1601.03704v1",
   delta=.1, lambda_grid=c((1+10*(0:199))/1000,2), k_grid=1:10,
@@ -16,12 +13,17 @@ lb_protocol <- function() list(
   final="same selected numerical lambda, full-sample global fixed-k DP; retain Lasso beta",
   numerical=list(glmnet_thresh=1e-8,kkt_tolerance=1e-8,max_sweeps=100000L,
                  solver_version="same_objective_fast_initialization_v5"),
-  supplements="Grid density, pair mapping, ties, and final refit are frozen implementation choices; not author software or exact author-code replication.")
+  supplements="Grid density, pair mapping, ties, and final refit are fixed implementation choices; not author software or exact author-code replication.")
 
 lb_compile <- function(directory=".",cache_directory=file.path(directory,"build")) {
   stopifnot(requireNamespace("glmnet",quietly=TRUE),requireNamespace("Rcpp",quietly=TRUE),
             requireNamespace("RcppArmadillo",quietly=TRUE))
-  Rcpp::sourceCpp(file.path(directory,"lb_dp.cpp"),cacheDir=cache_directory,
+  code <- readLines(file.path(directory,"lb_dp.cpp"),warn=FALSE)
+  exports <- grep("^(SEXP|void|Rcpp::List) lb_[a-z_]+_cpp[(]",code)
+  stopifnot(length(exports)==5L)
+  code[exports] <- paste("// [[Rcpp::export]]",code[exports],sep="\n")
+  code <- paste(c("// [[Rcpp::depends(RcppArmadillo)]]",code),collapse="\n")
+  Rcpp::sourceCpp(code=code,cacheDir=cache_directory,
                   rebuild=FALSE,showOutput=FALSE,env=environment(lb_compile))
   invisible(TRUE)
 }

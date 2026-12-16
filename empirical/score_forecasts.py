@@ -1,4 +1,3 @@
-"""Score a complete paired forecast CSV using the Table 4/5 conventions."""
 from pathlib import Path
 import argparse
 import numpy as np

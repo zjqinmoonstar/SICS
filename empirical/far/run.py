@@ -1,4 +1,3 @@
-"""Refit the Table 4 FAR benchmark with W_t = y_(t-1) and no intercept."""
 import argparse
 import os
 from pathlib import Path

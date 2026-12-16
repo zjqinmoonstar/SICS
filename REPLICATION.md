@@ -1,47 +1,60 @@
-# Manuscript replication index
+# SICS replication
 
-| Manuscript item | Source / prerequisite |
+Run the examples at the repository root. Use a separate writable output directory for each design and method. Create the parent directory before running a command. R 4.4 with jsonlite, digest, MASS, Matrix, glmnet, gglasso, strucchange, Rcpp, RcppArmadillo and a C++ toolchain is recommended. For Python use Python 3.12 and empirical/requirements.txt. Use one BLAS thread per worker.
+
+## Main tables and figures
+
+| Item | Example command or source |
 |---|---|
-| Table 1 | [Simulation driver](simulation/table1/run.R); [estimator and metric definitions](R/scheme_A.R). |
-| Table 2 | [Simulation driver](simulation/table2/run.R) and [aggregation](simulation/table2/aggregate.R). Supply the published TX comparator package separately. |
-| Table 3 | [Simulation driver](simulation/table3/run.R) and [aggregation](simulation/table3/aggregate.R). |
-| Tables 4–5, Appendix B | [Empirical driver](empirical/run_tables45.py). Supply the official September 2025 FRED-MD vintage. |
-| Figures 1–6 | [Figure sources](figures/); run commands below. |
-| Appendix C.1 | [Formal driver](appendix/c01/formal/run.R) and [aggregation](appendix/c01/formal/summarize.R). |
-| Appendix C.3, C.4 | [C.3](appendix/c03/) and [C.4](appendix/c04/). |
-| Appendix C.5 | [Screening and final-fit summary](appendix/c05/from_table1_fits.R) reads freshly generated Table 1 fits. |
-| Appendix C.6, C.7 | [C.6](appendix/c06/run_one.R) and [C.7 historical T=600](appendix/c07/historical_t600/run.R); T=500 requires the original run materials. |
-| Appendix C.8 | [Original worker](appendix/c08/original/worker.R), [normalized worker](appendix/c08/normalized/worker.R), and [aggregation](appendix/c08/summarize_runs.py). Supply the original input envelopes separately; their hashes are checked before fitting. |
-| Appendix C.9–C.12 | [C.9](appendix/c09/), [C.10](appendix/c10/), [C.11](appendix/c11/), and [C.12](appendix/c12/). C.9 contains the DGP and configuration, not a complete historical table driver. |
-| Appendix C.13 | [Forecast driver](empirical/ours/eta075/run.R). |
-| Appendix C.14 | [Input generator](appendix/c14/generate_inputs.R), [fit](appendix/c14/run_one.R), and [aggregation](appendix/c14/summarize_runs.py). |
-| Appendix C.15 | [Empirical prediction-comparison scoring](empirical/score_forecasts.py) used for Table 5. |
+| Table 1 | Rscript simulation/table1/run.R 1 outputs/t1 1,2,3 --save-fits |
+| Table 2 | Rscript simulation/table2/run.R 1 1 TX_DIRECTORY outputs/t2 |
+| Table 3 | Rscript simulation/table3/run.R 31 outputs/t3 1,2 |
+| Tables 4 and 5, Appendix B | python empirical/run_tables45.py --help |
+| Figures 1, 2 | Rscript figures/figure1/run.R outputs/f1 and the corresponding figure2 driver |
+| Figure 3 | Compile the TikZ source in figures/figure3 |
+| Figure 4 | Rscript figures/figure4/run.R outputs/f4 then Rscript figures/figure4/render_panels.R outputs/f4 |
+| Figure 5 | Rscript figures/figure5/render.R TABLE2_CSV outputs/f5 |
+| Figure 6 | python figures/figure6/plot_raw_cpi.py --help |
 
-The Table 1 output labels distinguish the historical analysis RMSE and the full-vector formula. Table 4's year groups refer to forecast origins, not target months. Do not assume all appendix workers share one tuning grid or one estimator; use the configuration for the reported run. Saved result files are omitted.
+Table 1 uses cells 1–27 and Table 3 uses 31–57. Omit the comma-separated replication list for 200 fits per cell. Use the aggregate.R file in each of simulation/table2 and simulation/table3 to pool complete output. Table 1 distinguishes selected-coordinate RMSE and the full-vector measure. Keep both when comparing specifications. Use forecast origins for the period columns of Table 4.
 
-## Running locally
+Supply the official September 2025 FRED-MD vintage for the empirical analysis. For Table 2 supply the Tu and Xie sources eBIC.R, gBIC.R, cluster_point.R, epison_screening.R, agl.R and BA.R together in TX_DIRECTORY. The fixed Q matrix in appendix/c10 and the group mapping under empirical are model inputs.
 
-Run from the repository root. Use R 4.4.1 with `jsonlite`, `digest`, and the CRAN packages called by each driver. For the empirical analysis, use Python 3.12, install `empirical/requirements.txt`, and run `python empirical/run_tables45.py --help` for the raw-vintage, output and parallelism options.
+## Supplemental experiments
 
-```sh
-Rscript --vanilla simulation/table1/run.R 1 outputs/table1_example 2
-Rscript --vanilla appendix/c01/formal/run.R 160 1 outputs/c01
-Rscript --vanilla appendix/c01/formal/summarize.R outputs/c01  # after all 8 × 200 fits
-Rscript --vanilla figures/figure1/run.R outputs/figures/figure1
-Rscript --vanilla figures/figure2/run.R outputs/figures/figure2
-Rscript --vanilla figures/figure4/run.R outputs/figures/figure4
-Rscript --vanilla figures/figure4/render_panels.R outputs/figures/figure4
-Rscript --vanilla figures/figure5/render.R TABLE2_CSV outputs/figures/figure5
-```
+In the examples, REP denotes an integer from 1 to 200. Use distinct file names for individual fits.
 
-For Figure 3 use the inline TikZ source. Figure 6 takes the official FRED-MD vintage via `figures/figure6/plot_raw_cpi.py`. For C.8, run both workers in scratch directories, using the same original data envelopes, and pass their generated result directories to `python appendix/c08/summarize_runs.py ORIGINAL_RESULTS NORMALIZED_RESULTS`.
+| Item | Command or source |
+|---|---|
+| C.1 | Rscript appendix/c01/formal/run.R 160 1 outputs/c01 |
+| C.2 | Rscript appendix/c02/benchmark.R 200 outputs/time.csv |
+| C.3 | Rscript appendix/c03/confirm.R outputs/c03 1000 |
+| C.4 | Rscript appendix/c04/confirm.R outputs/c04 1 200 |
+| C.5 | Rscript appendix/c05/from_table1_fits.R outputs/t1 outputs/c05.csv |
+| C.6 | Rscript appendix/c06/run_one.R appendix/c06 REP 0.3 |
+| C.7 | Rscript appendix/c07/run500.R outputs/t500.json REP SEED paper |
+| C.7 | Rscript appendix/c07/historical_t600/run.R outputs/t600.json REP paper |
+| C.8 | Rscript appendix/c08/generate.R . outputs/inputs 1,201,401 |
+| C.9 | Rscript appendix/c09/run.R appendix/c09 2 outputs/c09 |
+| C.10 | Rscript appendix/c10/recompute_table.R appendix/c10 outputs/c10.csv |
+| C.11 | Rscript appendix/c11/no_break/run.R appendix/c11/no_break 1 170911001 10 outputs/weak.json |
+| C.11 | Rscript appendix/c11/with_break/configure.R SCRATCH 1 200 |
+| C.12 | Rscript appendix/c12/run.R appendix/c12 sics REP outputs/s.json paper |
+| C.12 | Rscript appendix/c12/ratio/run.R REP outputs/ratio paper |
+| C.13 | empirical/ours/eta075/run.R and empirical/aglasso/runner.py |
+| C.14 | Rscript appendix/c14/generate_inputs.R SCRATCH |
+| C.15 | python empirical/score_forecasts.py --help |
 
-For C.6, run `Rscript appendix/c06/run_one.R appendix/c06 REP RHO` for the four correlation values and reps 1–200; aggregate the resulting JSON lines with `appendix/c06/summarize_runs.py`. For C.14, generate the inputs with `Rscript appendix/c14/generate_inputs.R SCRATCH`, then run `Rscript appendix/c14/run_one.R appendix/c14 SCRATCH DESIGN REP` for A, B and AB (200 replications each) and aggregate via `python appendix/c14/summarize_runs.py SCRATCH`.
+C.1 uses summarize.R for the complete grid. C.2 times only the screening calculation. In C.4 run workers 1–4 and use summarize.R. C.5 needs Table 1 fits saved with --save-fits. In C.6 collect the JSON lines for correlations 0, 0.3, 0.6 and 0.9 and pass the file to summarize_runs.py.
 
-C.11's with-break implementation requires Rcpp and RcppArmadillo with a working compiler, along with the Python numerical requirements. Start with `Rscript appendix/c11/with_break/configure.R SCRATCH 1 200`, then execute the generated setup instructions and summarize the result directory via `appendix/c11/with_break/summarize.R`.
+C.7 accepts paper for the ceiling dates and grid for the 0.317/0.691 fractions plus one. The default is grid. Supply the seed explicitly for T=500. Keep each sample length and date rule separate and use appendix/c07/historical_t600/summarize.R on 200 draws.
 
-For the historical C.7 T=600 results, run `Rscript appendix/c07/historical_t600/run.R OUTPUT_JSON REP` for reps 1–200 and summarize that directory with `Rscript appendix/c07/historical_t600/summarize.R RESULTS`. The historical experiment is separate from reruns for a changed design.
+For C.8 generate IDs 1–600 in batches. Run Rscript appendix/c08/original/worker.R appendix/c08/original 1 outputs/inputs outputs/original and use normalized in place of original for the second arm. Both arms must use identical inputs. Check reference_match separately from input integrity. A false value means a new draw cannot be treated as the reference sample. Matching input envelopes may also be supplied directly. Run python appendix/c08/summarize_runs.py outputs/original outputs/normalized for the complete grid.
 
-Normalized source copies intentionally omit comments. C.12's original production baseline worker verifies code byte hashes and requires the matching unmodified archive and input bank. Do not mix those original manifests with this checkout.
+C.9 uses seven consecutive scenarios per replication for IDs 1–1400. For C.10 the last two optional arguments are design and replication. The Q matrix is required for the dense loading design.
 
-For C.12's ratio-only Design S comparison, run `Rscript --vanilla appendix/c12/ratio/run.R REP OUTPUT_DIRECTORY` for reps 1–200 and `Rscript --vanilla appendix/c12/ratio/summarize_fits.R OUTPUT_DIRECTORY` to aggregate. The standalone driver regenerates the design inputs.
+C.11 without breaks accepts a scale, a seed and coordinate 9 or 10 in the integrated block. For the break design run Rscript SCRATCH/generate_inputs.R SCRATCH and then Rscript SCRATCH/worker.R SCRATCH A_BP break REP. Repeat for TX, DP and Fusion. Use Rscript appendix/c11/with_break/summarize.R SCRATCH outputs/break.csv.
+
+For design S of C.12 choose sics, all or oracle. The ratio driver fits the paired alternatives without either information criterion. Both drivers accept blocks for independent stationary blocks of 36 and 24 variables, or paper for one correlated block of 60. The default is blocks. For design V use V as the arm and omit the fifth argument. Pool ratios with appendix/c12/ratio/summarize_fits.R and keep designs separate.
+
+For C.14 run Rscript appendix/c14/run_one.R appendix/c14 SCRATCH A REP for A, B and AB and summarize with python appendix/c14/summarize_runs.py SCRATCH.

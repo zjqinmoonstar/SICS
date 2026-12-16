@@ -4,7 +4,7 @@ select_joint<-function(y,X,full_screen){
 
  screens<-lapply(outer,function(f)screen30(y[f$train],X[f$train,,drop=FALSE]))
  ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
- ahs<-ADAPTER_AHS;Chs<-seq(1.5,2,.1);a1s<-seq(2.5,13,1.5)
+ ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-seq(1,10,1)
 
 
  legacy_sizes<-c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
@@ -22,7 +22,7 @@ select_joint<-function(y,X,full_screen){
    rss<-path_rss(yy,xx,pp);z<-xx[,pp$selected,drop=FALSE];memo<-new.env(parent=emptyenv())
    rr<-function(bp){key<-paste0('bp:',paste(sort(bp),collapse=','));if(!exists(key,memo,inherits=FALSE))assign(key,new_segment_rss(yy,z,bp),memo);get(key,memo)}
    for(j in ids)tryCatch({
-    rho<-grid$a1[j]*sqrt(length(yy));rc<-if(ADAPTER_RATIO_ENABLED)ratio_count(rss,rho)else list(q=length(pp$order),ratios=numeric(),fallback=NA,disabled=TRUE);bp<-sort(head(pp$order,rc$q));ic<-new_delete(bp,function(b)rr(b)+length(b)*rho)
+    rho<-grid$a1[j]*sqrt(length(yy));rc<-ratio_count(rss,rho);bp<-sort(head(pp$order,rc$q));ic<-new_delete(bp,function(b)rr(b)+length(b)*rho)
     pts<-c(1L,ic$kept,length(yy)+1L);regs<-lapply(seq_len(length(pts)-1L),function(s){ix<-pts[s]:(pts[s+1L]-1L);fit<-new_ols(yy[ix],z[ix,,drop=FALSE]);if(!fit$ok)stop('JOINT_POST_IC1_OLS_FAILED');list(selected=pp$selected,fit=fit)})
     fit<-list(breaks=ic$kept,regimes=regs);prediction<-acc_predict(fit,X[f$validation,,drop=FALSE],f$train,f$validation);loss<-mean((y[f$validation]-prediction)^2);stopifnot(is.finite(loss))
     L[j,k]<-loss;Q[j,k]<-length(ic$kept)
@@ -38,7 +38,7 @@ select_joint<-function(y,X,full_screen){
 
 fit_A<-function(dat){T<-length(dat$y)
  phase<-'screen30';d<-screen30(dat$y,dat$X);phase<-'joint CV';hc<-select_joint(dat$y,dat$X,d);ac<-hc;phase<-'ratio'
- p<-make_path(dat$y,dat$X,d$d,hc$ah,hc$Ch);rss<-path_rss(dat$y,dat$X,p);rho<-ac$a1*sqrt(T);rc<-if(ADAPTER_RATIO_ENABLED)ratio_count(rss,rho)else list(q=length(p$order),ratios=numeric(),fallback=NA,disabled=TRUE);bp<-sort(head(p$order,rc$q))
+ p<-make_path(dat$y,dat$X,d$d,hc$ah,hc$Ch);rss<-path_rss(dat$y,dat$X,p);rho<-ac$a1*sqrt(T);rc<-ratio_count(rss,rho);bp<-sort(head(p$order,rc$q))
  bp0<-bp
  phase<-'IC1';z<-dat$X[,p$selected,drop=FALSE];objective<-function(b)new_segment_rss(dat$y,z,b)+length(b)*rho
  ic1<-new_delete(bp0,objective);bp<-ic1$kept

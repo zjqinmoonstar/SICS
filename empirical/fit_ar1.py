@@ -1,4 +1,3 @@
-"""Refit the direct AR(1) benchmark with an intercept, without lookahead."""
 import argparse
 from pathlib import Path
 import numpy as np

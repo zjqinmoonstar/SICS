@@ -1,8 +1,6 @@
-
-
 args <- commandArgs(TRUE)
 if(length(args) < 3L || length(args) > 4L || !all(grepl("^[0-9]+$",args[1:2]))) {
-  stop("Usage: Rscript run.R P REPLICATION OUT_DIR [ARCHIVED_INPUT_RDS]")
+  stop("Usage: Rscript run.R P REPLICATION OUT_DIR [INPUT_RDS]")
 }
 p <- as.integer(args[[1]]); i <- as.integer(args[[2]])
 below <- c(160L,380L,390L,398L); above <- c(402L,410L,450L,500L)
@@ -30,7 +28,7 @@ if (p %in% below) {
 }
 if (length(args)==4L) {
   a <- readRDS(args[[4]])
-  if(!requireNamespace("digest",quietly=TRUE)) stop("digest is required for archived input validation")
+  if(!requireNamespace("digest",quietly=TRUE)) stop("digest is required for input validation")
   stopifnot(identical(a$sha256,digest::digest(a$payload,algo="sha256")))
   dat <- a$payload
 } else dat <- generate(seed,p)

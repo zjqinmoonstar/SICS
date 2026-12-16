@@ -1,15 +1,16 @@
-
 argv<-commandArgs(TRUE)
-stopifnot(length(argv)==2L)
+stopifnot(length(argv)%in%2:3L)
 dest<-argv[1L];rep_id<-as.integer(argv[2L]);stopifnot(rep_id%in%1:200)
 here<-dirname(normalizePath(sub('^--file=','',grep('^--file=',commandArgs(),value=TRUE)[1L]),winslash='/'))
 source(file.path(here,'core.R'))
 source(file.path(here,'m14_design.R'))
 T <- 600L
 seed <- 1590260000L+rep_id
-dat <- m14_generate(T,1.25,seed)
+dates<-if(length(argv)>2L)argv[3L] else "grid"
+stopifnot(!file.exists(dest))
+dat <- m14_generate(T,1.25,seed,dates)
 breaks <- dat$breaks
-stopifnot(identical(breaks,c(191L,415L)))
+stopifnot(identical(breaks,if(dates=="paper")c(193L,421L) else c(191L,415L)))
 score <- function(f) {
   B <- matrix(0,T,ncol(dat$X)); b_hat<-f$breaks; pts<-c(1L,b_hat,T+1L)
   for(j in seq_along(f$regimes)){
@@ -18,7 +19,7 @@ score <- function(f) {
   }
   HD <- if(!length(b_hat)) Inf else { d<-abs(outer(b_hat,breaks,"-"));max(apply(d,1L,min),apply(d,2L,min)) }
   list(PCE=length(b_hat)==length(breaks),HD100=if(is.finite(HD))100*HD/T else NULL,
-       HD_infinite=!is.finite(HD),path_mse=mean(rowSums((B-truth)^2)),est_breaks=b_hat)
+       HD_infinite=!is.finite(HD),path_mse=mean(rowSums((B-dat$truth)^2)),est_breaks=b_hat)
 }
 a<-fit_A(dat); pre<-list(breaks=a$fit$breaks,screen=a$path$selected,actual=list(h=a$path$h))
 pre$objective_screen<-sort(unique(as.integer(unlist(lapply(a$fit$regimes,function(g)g$selected)))))

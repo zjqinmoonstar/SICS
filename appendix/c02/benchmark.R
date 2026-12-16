@@ -1,0 +1,11 @@
+a<-commandArgs(TRUE)
+stopifnot(length(a)==2L,!file.exists(a[2]))
+source("appendix/c01/formal/dgp_below_T.R")
+B<-as.integer(a[1]);stopifnot(B>0L)
+out<-lapply(seq_len(B),function(i){
+ d<-new_dgp1_data(2009150200L+i,90L)
+ tm<-system.time(sc<-vapply(seq_len(ncol(d$X)),function(j)cancor(d$X[,-j,drop=FALSE],matrix(d$y,ncol=1))$cor[1]^2,numeric(1)))
+ stopifnot(length(sc)==90L,all(is.finite(sc)))
+ data.frame(rep=i,elapsed=tm[['elapsed']],n=400L,p=90L)
+})
+write.csv(do.call(rbind,out),a[2],row.names=FALSE)

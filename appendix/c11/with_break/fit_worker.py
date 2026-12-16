@@ -1,4 +1,3 @@
-"""One independent fit. Binary input contains only y and observed design, never truth."""
 import os
 for name in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','NUMEXPR_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[name]='1'
 import sys,json,time,traceback,hashlib,platform

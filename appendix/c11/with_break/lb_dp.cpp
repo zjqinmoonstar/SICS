@@ -1,6 +1,3 @@
-// Exact fixed-k DP and numerical certification for LB (2016), eqs. 2.7--2.9.
-// No old comparator code, adaptive tuning, truth, or validation-driven pruning.
-// [[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
 #include <algorithm>
 #include <cmath>
@@ -18,15 +15,11 @@ struct LBState {
   size_t index(int e,int k,int l) const { return e+(n+1)*(k+(K+1)*l); }
 };
 
-// [[Rcpp::export]]
 SEXP lb_state_create_cpp(int n,int K,int L,int minimum) {
   if(n<1 || K<1 || L<1 || minimum<1 || K*minimum>n) Rcpp::stop("Invalid DP dimensions");
   return Rcpp::XPtr<LBState>(new LBState(n,K,L,minimum),true);
 }
 
-// Calls must be in increasing e, then increasing s. Validation never selects a state.
-// Exact ties retain the earliest last-segment start, recursively at every state.
-// [[Rcpp::export]]
 void lb_state_update_cpp(SEXP pointer,int s,int e,
                          Rcpp::NumericVector rss,Rcpp::NumericVector validation_sse) {
   Rcpp::XPtr<LBState> z(pointer);
@@ -47,7 +40,6 @@ void lb_state_update_cpp(SEXP pointer,int s,int e,
   }
 }
 
-// [[Rcpp::export]]
 Rcpp::List lb_state_finish_cpp(SEXP pointer) {
   Rcpp::XPtr<LBState> z(pointer);
   Rcpp::NumericMatrix train(z->K,z->L),valid(z->K,z->L);
@@ -55,8 +47,6 @@ Rcpp::List lb_state_finish_cpp(SEXP pointer) {
   for(int l=0;l<z->L;++l) for(int k=1;k<=z->K;++k) {
     train(k-1,l)=z->train[z->index(z->n,k,l)];
     valid(k-1,l)=z->valid[z->index(z->n,k,l)];
-    // Unrequested k may be unreachable after exact complete-partition pruning.
-    // The R caller requires finiteness for every requested k before returning.
     if(!R_finite(train(k-1,l))) {ends[(k-1)+z->K*l]=R_NilValue;continue;}
     Rcpp::IntegerVector out(k); int e=z->n;
     for(int j=k;j>=1;--j) {
@@ -71,8 +61,6 @@ Rcpp::List lb_state_finish_cpp(SEXP pointer) {
                            Rcpp::_["ends"]=ends);
 }
 
-// Audit every supplied Lasso solution using raw residuals and raw X.
-// [[Rcpp::export]]
 Rcpp::List lb_audit_cpp(const arma::vec& y,const arma::mat& X,const arma::mat& B,
                         const arma::vec& lambda,int N,double tolerance) {
   if(X.n_rows!=y.n_elem || X.n_cols!=B.n_rows || B.n_cols!=lambda.n_elem)
@@ -95,11 +83,8 @@ Rcpp::List lb_audit_cpp(const arma::vec& y,const arma::mat& X,const arma::mat& B
                            Rcpp::_["bound"]=bound,Rcpp::_["penalty"]=penalty);
 }
 
-// Numerical fallback ONLY: same Lasso objective, warm start, no OLS/debiasing.
-// [[Rcpp::export]]
 Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
                          double lambda,int N,double tolerance=1e-8,int max_sweeps=100000) {
-  // Numerical change of variables only: b=scale*beta, with penalty/scale.
   arma::vec scale=arma::sqrt(arma::sum(arma::square(X),0)).t();
   for(arma::uword j=0;j<scale.n_elem;++j) if(scale[j]==0) scale[j]=1;
   arma::mat xs=X;xs.each_row()/=scale.t();
@@ -122,9 +107,6 @@ Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
   };
   for(int iter=1;iter<=max_sweeps;++iter) {
     bool face_reduced=false;
-    // A rank-deficient signed face has a prediction-preserving null direction.
-    // Descend its weighted L1 norm to an exact zero crossing, never threshold
-    // a small coefficient. No variable is excluded from later coordinate entry.
     for(arma::uword reduction=0;reduction<b.n_elem;++reduction) {
       arma::uvec face=arma::find(b!=0);if(face.n_elem==0)break;
       arma::mat A=xs.cols(face),Qtest,Rtest;
@@ -154,8 +136,6 @@ Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
       double prediction_change=arma::abs(new_prediction-old_prediction).max();
       double old_obj=arma::accu(arma::square(y-old_prediction))+penalty*arma::accu(arma::abs(old_beta));
       double new_obj=arma::accu(arma::square(y-new_prediction))+penalty*arma::accu(arma::abs(new_beta));
-      // This numerical preservation check is separate from (and never relaxes)
-      // the unchanged final original-unit KKT certificate.
       if(new_obj>old_obj || prediction_change>1e-10*std::max(1.0,arma::abs(old_prediction).max()))break;
       b=proposed;gb=G*b;++null_steps;
       max_null_prediction_change=std::max(max_null_prediction_change,prediction_change);
@@ -164,8 +144,6 @@ Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
         Rcpp::_["face_exits"]=exits,Rcpp::_["null_steps"]=null_steps,
         Rcpp::_["max_null_prediction_change"]=max_null_prediction_change);
     }
-    // Penalized signed-face Newton solve by QR, never an OLS refit.
-    // Stop a direction at the first zero crossing; no support is protected.
     arma::uvec active=arma::find(b!=0);
     if(active.n_elem>0 && active.n_elem<=X.n_rows) {
       arma::mat A=xs.cols(active),Q,R;arma::vec correction,target;
@@ -195,7 +173,6 @@ Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
       }
     }
     if(face_reduced){if(iter%100==0)Rcpp::checkUserInterrupt();continue;}
-    // Full coordinate sweep permits every inactive variable to enter.
     for(arma::uword j=0;j<b.n_elem;++j) {
       double old=b[j];
       if(G(j,j)==0) b[j]=0;
@@ -206,7 +183,6 @@ Rcpp::List lb_polish_cpp(const arma::vec& y,const arma::mat& X,arma::vec beta,
       }
       if(b[j]!=old) gb+=G.col(j)*(b[j]-old);
     }
-    // Recompute raw residual/KKT to prevent drift causing false certification.
     if(certify()) return Rcpp::List::create(Rcpp::_["beta"]=beta,Rcpp::_["kkt"]=violation,
       Rcpp::_["bound"]=bound,Rcpp::_["sweeps"]=iter,Rcpp::_["newton_steps"]=newton_steps,Rcpp::_["face_exits"]=exits,
       Rcpp::_["null_steps"]=null_steps,Rcpp::_["max_null_prediction_change"]=max_null_prediction_change);

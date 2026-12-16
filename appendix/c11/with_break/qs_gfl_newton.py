@@ -1,11 +1,9 @@
-"""Cumulative-sum Newton products and diagonal-PCG for the reported Qian–Su fit."""
 import numpy as np
 
 NEWTON_DENSE_LIMIT = 1600
 
 
 class ActiveDesign:
-    """Implicit A = [1{t >= j} X_t] for the sorted active group indices."""
 
     def __init__(self, X, groups):
         self.X = np.asarray(X, dtype=np.float64)
@@ -30,16 +28,8 @@ class ActiveDesign:
         suffix = np.cumsum((self.X * self.X)[::-1], axis=0)[::-1]
         return (2.0 / self.n * suffix[self.groups]).reshape(-1)
 
-
-
 def pcg_direction(design, theta_active, grad, lam,
                   linear_rtol=1e-4, linear_atol=1e-12, maxiter=None):
-    """Solve the ORIGINAL Hessian system approximately; return delta, info.
-
-    The default residual metric and tolerance equal original diagonal-PCG:
-    sqrt(r' diag(H)^-1 r) <= max(1e-12, 1e-4 * initial_norm).
-    We explicitly re-evaluate the true residual before declaring convergence.
-    """
     p = design.p
     theta_active = np.asarray(theta_active, dtype=np.float64)
     norms = np.linalg.norm(theta_active[1:], axis=1)
@@ -90,7 +80,7 @@ def pcg_direction(design, theta_active, grad, lam,
             delta += alpha * direction
             residual -= alpha * hdir
             if residual_norm(residual) <= target:
-                
+
                 residual = rhs - hv(delta)
                 if residual_norm(residual) <= target:
                     status = 'converged'
@@ -106,8 +96,8 @@ def pcg_direction(design, theta_active, grad, lam,
             rz = newrz
     true_residual = rhs - hv(delta)
     actual_norm = residual_norm(true_residual)
-    
-    
+
+
     info = dict(method='structured_diagonal_pcg',
                 iterations=iterations, status=status,
                 residual_norm=actual_norm, target=target,
@@ -119,7 +109,6 @@ def pcg_direction(design, theta_active, grad, lam,
 
 
 def active_newton_with_info(y, X, th, e, lam):
-    """Same mutation/return semantics as the original, plus diagnostics."""
     n, p = X.shape
     groups = np.r_[0, np.where(np.linalg.norm(th[1:], axis=1) > 0)[0] + 1]
     info = dict(accepted=False)
@@ -131,7 +120,7 @@ def active_newton_with_info(y, X, th, e, lam):
         return th, e, False, dict(info, reason='near_nonsmooth_group')
     dirs = th[groups[1:]] / norms[:, None]
     design = ActiveDesign(X, groups)
-    
+
     if len(v) <= NEWTON_DENSE_LIMIT:
         A = np.hstack([np.vstack((np.zeros((j, p)), X[j:])) for j in groups])
         grad = -2.0 / n * A.T @ e

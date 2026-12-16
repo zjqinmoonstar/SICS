@@ -1,11 +1,10 @@
-
 argv <- commandArgs(TRUE)
 stopifnot(length(argv)==1L)
 files <- list.files(argv[1L],pattern="[.]json$",full.names=TRUE)
 rows <- lapply(files,jsonlite::fromJSON,simplifyVector=FALSE)
 stopifnot(length(rows)==200L,all(vapply(rows,function(x)isTRUE(x$ok),logical(1))),
           setequal(vapply(rows,function(x)as.integer(x$replication),integer(1)),1:200),
-          all(vapply(rows,function(x)x$T==600L,logical(1))))
+          rows[[1]]$T%in%c(500L,600L),all(vapply(rows,function(x)x$T==rows[[1]]$T&&identical(x$true_breaks,rows[[1]]$true_breaks),logical(1))))
 arms <- c("A","BSR3")
 print(do.call(rbind,lapply(arms,function(arm){
   z <- lapply(rows,`[[`,arm)

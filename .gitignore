@@ -1,7 +1,5 @@
-# Local verification objects and data must stay local.
-.local_verification/
-build_local.py
 *.rds
+!appendix/c10/Q_case19.rds
 *.RData
 *.rda
 .Rhistory

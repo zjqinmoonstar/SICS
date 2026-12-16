@@ -1,4 +1,3 @@
-"""Reconstruct the PCE, finite HD and time-weighted FDP of both C.8 arms."""
 import argparse
 import json
 import re
@@ -84,4 +83,3 @@ def main():
 
 if __name__=="__main__":
     main()
-

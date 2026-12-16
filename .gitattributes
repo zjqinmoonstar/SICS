@@ -1,6 +1,1 @@
-empirical/replay/paired_forecasts.csv -text
-figures/figure1/figure1_scores.csv -text
-figures/figure2/FIG2_RESULTS_original.json -text
-figures/figure4/breaks.csv -text
-figures/figure4/selected.csv -text
-figures/figure5/current_figure5_data.csv -text
+*.rds binary

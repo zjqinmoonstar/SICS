@@ -1,11 +1,10 @@
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
 \begin{tikzpicture}[
     scale=0.4,
     box/.style={
-        draw=blue!80,
+        draw,
         thick,
-        fill=blue!10,
         minimum width=4cm,
         minimum height=1cm,
         rounded corners=5pt,
@@ -24,26 +23,18 @@
 \node[box, below=1.5cm of Shat] (Shat2) {Locations set of Breaks};
 
 \draw[arrow] (Q) -- node[right=2pt] {SICS} (Qhat);
-\draw[arrow] (Qhat) -- node[left=2pt] {Elimination {\color{blue}(IC$_2$)}} (Qhat2);
-\draw[arrow] (phi) -- node[right=2pt] {{\color{blue}\textcolor{black}{RCRS}}} (Shat);
-\draw[arrow] (Shat) -- node[right=2pt] {Elimination {\color{blue}(IC$_1$, optional)}} (Shat2);
-
+\draw[arrow] (Qhat) -- node[left=2pt] {Elimination {(IC$_2$)}} (Qhat2);
+\draw[arrow] (phi) -- node[right=2pt] {{{RCRS}}} (Shat);
+\draw[arrow] (Shat) -- node[right=2pt] {Elimination {(IC$_1$, optional)}} (Shat2);
 
 \coordinate (midElimS) at ($(phi)!0.47!(Shat)$);
 \draw[arrow] (Qhat) -- (midElimS);
 
-
-%\coordinate (midLRS) at ($(Qhat)!0.75!(Qhat2)$);
-%\draw[arrow] (Shat2) -- (midLRS);
-
-
 \coordinate (target-point) at ($(Qhat)!0.75!(Qhat2)$);
-%\coordinate (tar1) at ()
 \draw[arrow] (Shat2.500) |- (target-point);
 \end{tikzpicture}
 
-
 \caption{Flowchart of our procedure.}
-% The renamed screening-stage label is marked red in the diagram.
 \label{fig:procedure}
+
 \end{figure}

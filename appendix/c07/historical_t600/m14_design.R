@@ -1,5 +1,4 @@
-
-m14_generate <- function(T,jump_scale,seed) {
+m14_generate <- function(T,jump_scale,seed,dates="grid") {
  RNGkind('L\'Ecuyer-CMRG','Inversion','Rejection');set.seed(seed)
 
  pz<-24L;pw<-24L;rF<-4L;rho<-.25
@@ -19,7 +18,8 @@ m14_generate <- function(T,jump_scale,seed) {
  B<-sweep(jump_scale*sweep(B,2,B[1,],'-'),2,B[1,],'+')
  G<-matrix(0,3,pz+pw);G[,c(2,7,13,20)]<-B[,1:4]
  G[,25]<-B[,5];G[,26]<- -B[,5];G[,31]<-B[,6];G[,32]<- -B[,6]
- breaks<-as.integer(floor(c(.317,.691)*T)+1L)
+ stopifnot(dates%in%c("grid","paper"))
+ breaks<-if(dates=="paper")as.integer(ceiling(c((32*T+1)/100,(7*T+1)/10))) else as.integer(floor(c(.317,.691)*T)+1L)
  truth<-G[findInterval(seq_len(T),breaks)+1L,,drop=FALSE]
  y<-rowSums(X*truth)+u
  list(y=y,X=X,truth=truth,breaks=breaks,support=c(2L,7L,13L,20L,25L,26L,31L,32L),

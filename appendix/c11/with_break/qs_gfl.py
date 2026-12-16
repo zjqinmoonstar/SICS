@@ -1,6 +1,3 @@
-"""Qian--Su GFL: audited equivalent BCD; not a verbatim historical package.
-Criterion RSS/n + lambda sum Euclidean increments; raw x including intercept.
-"""
 import os
 for name in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','NUMEXPR_NUM_THREADS'):
     os.environ[name]='1'
@@ -40,7 +37,7 @@ def _sweep(y,X,pinv,th,e,vals,vecs,active,c):
         new=_block(q,vals[j],vecs[j],c)
         th[j]=new;e[j:]=partial-X[j:]@new
         if np.sum(new*new)==0:active[j]=False
-    
+
     delta=pinv@e;th[0]+=delta;e-=X@delta
     return th,e,active
 
@@ -90,7 +87,7 @@ def independent_certificate(y,X,th,lam):
     errs[nz]=np.linalg.norm(score[1:][nz]-lam*th[1:][nz]/norms[nz,None],axis=1)
     kkt=max(float(np.linalg.norm(score[0])),float(max(errs)))
     obj=float(e@e/n+lam*sum(norms))
-    
+
     dual_residual=e-X@np.linalg.lstsq(X,e,rcond=1e-10)[0]
     dual_scores=2/n*np.cumsum((X*dual_residual[:,None])[::-1],axis=0)[::-1]
     dual_norms=np.linalg.norm(dual_scores[1:],axis=1)
@@ -121,8 +118,8 @@ def solve(prep,lam,th=None,tol=1e-7,maxiter=20000,maxseconds=900):
             if not all(np.isfinite(v) for v in independent.values()):
                 raise FloatingPointError('nonfinite_independent_certificate')
             if (independent['dual_pooled_score_norm']>tol*(1+lam) or independent['independent_kkt']/(1+lam)>tol*1.01 or abs(independent['independent_gap'])/(1+obj)>tol*1.01):
-                
-                
+
+
                 e=y-np.sum(X*np.cumsum(th,axis=0),axis=1)
                 correction=pinv@e;th[0]+=correction;e-=X@correction
                 active=np.linalg.norm(th,axis=1)>0;active[0]=True
@@ -140,7 +137,7 @@ def matlab_peaks(theta,h=1.,min_distance=None):
     k=np.arange(-(n-2),n-1,dtype=float)
     kernel=np.exp(-.5*(k/h)**2)/np.sqrt(2*np.pi)
     smooth=np.convolve(magnitude,kernel,mode='full')[n-2:2*n-3]
-    
+
     candidates=[];i=1
     while i<len(smooth)-1:
         j=i
@@ -164,6 +161,3 @@ def post_ols(y,X,breaks,rank_tol=1e-10):
         beta=(vh.T@((u.T@z)/s))/scales
         e=z-A@beta;rss+=e@e;path[a-1:b-1]=beta;conditions.append(float(max(s)/min(s)))
     return dict(path=path,rss=float(rss),ic=float(np.log(rss/n)+p*(len(breaks)+1)/np.sqrt(n)),conditions=conditions),None
-
-
-

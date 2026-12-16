@@ -1,4 +1,4 @@
-args<-commandArgs(TRUE);base<-args[1];source(file.path(base,'vendor_r06.R'));library(jsonlite)
+source(file.path(base,'vendor_r06.R'));library(jsonlite)
 mode<-'nested'
 score_cache<-new.env(parent=emptyenv())
 select_ch<-function(centers,scores,h,Ch,n){

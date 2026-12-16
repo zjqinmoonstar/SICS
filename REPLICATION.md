@@ -10,12 +10,12 @@
 | Appendix C.1 | [Formal driver](appendix/c01/formal/run.R) and [aggregation](appendix/c01/formal/summarize.R). |
 | Appendix C.3, C.4 | [C.3](appendix/c03/) and [C.4](appendix/c04/). |
 | Appendix C.5 | [Screening and final-fit summary](appendix/c05/from_table1_fits.R) reads freshly generated Table 1 fits. |
-| Appendix C.6, C.7 | [C.6](appendix/c06/) and [C.7](appendix/c07/). |
+| Appendix C.6, C.7 | [C.6](appendix/c06/run_one.R) and [C.7](appendix/c07/). |
 | Appendix C.8 | [Original worker](appendix/c08/original/worker.R), [normalized worker](appendix/c08/normalized/worker.R), and [aggregation](appendix/c08/summarize_runs.py). Supply the original input envelopes separately; their hashes are checked before fitting. |
 | Appendix C.9–C.12 | [C.9](appendix/c09/), [C.10](appendix/c10/), [C.11](appendix/c11/), and [C.12](appendix/c12/). C.9 contains the DGP and configuration, not a complete historical table driver. |
 | Appendix C.13 | [Forecast driver](empirical/ours/eta075/run.R). |
-| Appendix C.14 | [Case-specific fit sources](appendix/c14/); original run inputs may be required. |
-| Appendix C.15 | [Empirical scoring](empirical/score_forecasts.py), used for Table 5. |
+| Appendix C.14 | [Input generator](appendix/c14/generate_inputs.R), [fit](appendix/c14/run_one.R), and [aggregation](appendix/c14/summarize_runs.py). |
+| Appendix C.15 | [Empirical prediction-comparison scoring](empirical/score_forecasts.py) used for Table 5. |
 
 The Table 1 output labels distinguish the historical analysis RMSE and the full-vector formula. Table 4's year groups refer to forecast origins, not target months. Do not assume all appendix workers share one tuning grid or one estimator; use the configuration for the reported run. Saved result files are omitted.
 
@@ -35,3 +35,7 @@ Rscript --vanilla figures/figure5/render.R TABLE2_CSV outputs/figures/figure5
 ```
 
 For Figure 3 use the inline TikZ source. Figure 6 takes the official FRED-MD vintage via `figures/figure6/plot_raw_cpi.py`. For C.8, run both workers in scratch directories, using the same original data envelopes, and pass their generated result directories to `python appendix/c08/summarize_runs.py ORIGINAL_RESULTS NORMALIZED_RESULTS`.
+
+For C.6, run `Rscript appendix/c06/run_one.R appendix/c06 REP RHO` for the four correlation values and reps 1–200; aggregate the resulting JSON lines with `appendix/c06/summarize_runs.py`. For C.14, generate the inputs with `Rscript appendix/c14/generate_inputs.R SCRATCH`, then run `Rscript appendix/c14/run_one.R appendix/c14 SCRATCH DESIGN REP` for A, B and AB (200 replications each) and aggregate via `python appendix/c14/summarize_runs.py SCRATCH`.
+
+C.11's with-break implementation requires Rcpp and RcppArmadillo with a working compiler, along with the Python numerical requirements. Start with `Rscript appendix/c11/with_break/configure.R SCRATCH 1 200`, then execute the generated setup instructions and summarize the result directory via `appendix/c11/with_break/summarize.R`.

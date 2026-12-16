@@ -5,10 +5,10 @@ freeze<-fromJSON('SOURCE_FREEZE.json',simplifyVector=FALSE);for(n in names(freez
 manifest<-fromJSON('INPUT_MANIFEST.json',simplifyVector=FALSE);entry<-Filter(function(x)x$design==design&&x$rep==rep,manifest$inputs)[[1]]
 stopifnot(digest(file=entry$path,algo='sha256')==entry$sha)
 w<-readRDS(entry$path);stopifnot(digest(w$payload,algo='sha256')==w$sha256);d<-w$payload
-source('comparison.R');start<-proc.time();phase<-'estimation';est<-NULL;fit<-NULL
+source('core.R');start<-proc.time();phase<-'estimation';est<-NULL;fit<-NULL
 ans<-tryCatch({
- if(method=='A_BP'||method=='A'){
-  source('joint_core.R');score_cache<-new.env(parent=emptyenv());est<-fit_A(d);fit<-r06_path(est$fit,length(d$y),ncol(d$X));fit$screen<-est$path$selected
+ if(method=='A_BP'){
+  score_cache<-new.env(parent=emptyenv());est<-fit_A(d);fit<-r06_path(est$fit,length(d$y),ncol(d$X));fit$screen<-est$path$selected
   fits<-list(A=fit);detail<-list(A=est)
   if(method=='A_BP'){fits$SICS_BP<-bp_fit(d,est$path$selected);detail$SICS_BP<-fits$SICS_BP}
  } else if(method=='TX'){
@@ -17,13 +17,12 @@ ans<-tryCatch({
   stopifnot(all(vapply(wanted,exists,logical(1))))
   txt<-paste(deparse(new_tx_agl,width.cutoff=500L),collapse='\n');stopifnot(grepl('maxit = 1000000L',txt,fixed=TRUE));new_tx_agl<-eval(parse(text=gsub('maxit = 1000000L','maxit = 10000000L',txt,fixed=TRUE)))
   fit<-tx_cv(d);fits<-list(TX=fit);detail<-list(TX=fit)
- } else if(method=='SLasso'){fit<-slasso(d);fits<-list(SLasso=fit);detail<-fits
  } else if(method=='DP'){
-  compiled<-fromJSON('COMPILED_SHA256.json',simplifyVector=FALSE);for(n in names(compiled))stopifnot(digest(file=n,algo='sha256')==compiled[[n]]);source('lb_dp.R');lb_compile(root,cache_directory=file.path(root,'build_clean'));fit<-lb_fit(as.numeric(d$y),as.matrix(d$X));fits<-list(DP=fit);detail<-fits
+  source('lb_dp.R');lb_compile(root,cache_directory=file.path(root,'build_clean'));fit<-lb_fit(as.numeric(d$y),as.matrix(d$X));fits<-list(DP=fit);detail<-fits
  } else if(method=='Fusion'){
   folder<-file.path('fusion_details',sprintf('%s_%03d',design,rep));dir.create(folder,recursive=TRUE,showWarnings=FALSE)
   input<-file.path(folder,'observed.bin');con<-file(input,'wb');writeBin(as.double(cbind(d$y,1,d$X)),con,size=8,endian='little');close(con)
-  py<-Sys.getenv('C10_PYTHON','/root/miniconda3/bin/python');status<-system2(py,c('fit_worker.py',input,length(d$y),ncol(d$X)+1L,folder),stdout=file.path(folder,'solver.log'),stderr=file.path(folder,'solver.err'))
+  py<-Sys.getenv('C10_PYTHON','python');status<-system2(py,c('fit_worker.py',input,length(d$y),ncol(d$X)+1L,folder),stdout=file.path(folder,'solver.log'),stderr=file.path(folder,'solver.err'))
   result<-fromJSON(file.path(folder,'result.json'),simplifyVector=FALSE);stopifnot(status==0,result$status=='ok',result$input_sha256==digest(file=input,algo='sha256'))
   stopifnot(file.info(file.path(folder,'path.bin'))$size==8*length(d$y)*(ncol(d$X)+1L));con<-file(file.path(folder,'path.bin'),'rb');B<-matrix(readBin(con,'double',n=length(d$y)*(ncol(d$X)+1L),size=8,endian='little'),length(d$y));close(con)
   br<-scan(file.path(folder,'breaks.txt'),quiet=TRUE,what=integer());fit<-list(path=B[,-1,drop=FALSE],intercepts=B[,1],breaks=br,screen=NULL)

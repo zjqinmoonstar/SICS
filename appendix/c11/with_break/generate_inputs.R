@@ -1,7 +1,7 @@
 args<-commandArgs(TRUE);root<-normalizePath(args[1]);setwd(root);library(jsonlite);library(digest)
 p<-fromJSON('PROTOCOL.json');manifest<-list();basechecks<-list();n<-p$T;b<-floor(n/2)+1L;pz<-p$pz;pw<-p$pw
 stopifnot(pz>=5,pw>=3,n==600)
-reps<-seq.int(p$rep_start,p$rep_end); stopifnot(length(reps)==50L,p$reps==50L,min(reps)==151L,max(reps)==200L); for(rep in reps){
+reps<-seq.int(p$rep_start,p$rep_end); stopifnot(length(reps)==p$reps,min(reps)>=1L,max(reps)<=200L); for(rep in reps){
  s<-p$seed_base+rep;set.seed(s);kappa<-runif(5,.4,.6);z0<-rnorm(5,sd=sqrt(2/(1-kappa^2)))
  ez<-matrix(rnorm(n*5,sd=sqrt(2)),n,5);z<-matrix(0,n,5);last<-z0
  for(t in seq_len(n)){z[t,]<-kappa*last+ez[t,];last<-z[t,]}

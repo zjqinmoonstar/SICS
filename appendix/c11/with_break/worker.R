@@ -10,7 +10,7 @@ ans<-tryCatch({
  if(method=='A_BP'||method=='A'){
   source('joint_core.R');score_cache<-new.env(parent=emptyenv());est<-fit_A(d);fit<-r06_path(est$fit,length(d$y),ncol(d$X));fit$screen<-est$path$selected
   fits<-list(A=fit);detail<-list(A=est)
-  if(method=='A_BP'){fits$SICS_BP<-bp_fit(d,est$path$selected);detail$SICS_BP<-fits$SICS_BP; detail$SICS_BP_sensitivity<-lapply(c(.15,.2),function(h){q<-bp_fit(d,est$path$selected,h);list(h=h,fit=q,metrics=metrics_common(d,q))})}
+  if(method=='A_BP'){fits$SICS_BP<-bp_fit(d,est$path$selected);detail$SICS_BP<-fits$SICS_BP}
  } else if(method=='TX'){
   wanted<-c('codex_assert','new_tx_ols','new_tx_segments','new_tx_ic','new_tx_gfrs','new_tx_design','new_tx_bea','new_tx_agl','new_tx_alasso','new_tx_lasso_polish','new_tx_alasso_cv')
   code<-parse('tx_source.R');for(x in code)if(is.call(x)&&as.character(x[[1]])%in%c('<-','=')&&as.character(x[[2]])%in%wanted)eval(x)

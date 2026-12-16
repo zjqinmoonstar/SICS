@@ -37,8 +37,8 @@ slasso<-function(d){
  for(k in 1:10){ix<-which(fold!=k);q<-glmnet::glmnet(d$X[ix,,drop=FALSE],d$y[ix],lambda=f$lambda,alpha=1,standardize=TRUE,intercept=TRUE,thresh=1e-16,maxit=10000000L);cert<-c(cert,lasso_kkt(d$X[ix,,drop=FALSE],d$y[ix],q));records[[k]]<-q}
  be<-as.numeric(coef(f,s='lambda.min'));list(path=matrix(be[-1],n,ncol(d$X),byrow=TRUE),intercepts=rep(be[1],n),breaks=integer(),cv=f,fold_fits=records,kkt=cert,boundary=f$lambda.min%in%range(f$lambda))
 }
-bp_fit<-function(d,screen,hfrac=.1){
- n<-length(d$y);X<-d$X[,screen,drop=FALSE];minimum<-max(length(screen)+2L,ceiling(hfrac*n));panel<-data.frame(y=d$y,X)
+bp_fit<-function(d,screen){
+ n<-length(d$y);X<-d$X[,screen,drop=FALSE];minimum<-max(length(screen)+2L,ceiling(.1*n));panel<-data.frame(y=d$y,X)
  full<-strucchange::breakpoints(y~.,data=panel,h=minimum,breaks=floor(n/minimum)-1L)
  chosen<-strucchange::breakpoints(full)$breakpoints;br<-as.integer(chosen[!is.na(chosen)]+1L);pts<-c(1L,br,n+1L);B<-matrix(0,n,ncol(d$X));inter<-numeric(n);fits<-list()
  for(k in seq_len(length(pts)-1L)){ix<-seq.int(pts[k],pts[k+1]-1L);q<-lm.fit(cbind(1,X[ix,,drop=FALSE]),d$y[ix]);stopifnot(q$rank==length(screen)+1L);B[ix,screen]<-matrix(q$coefficients[-1],length(ix),length(screen),byrow=TRUE);inter[ix]<-q$coefficients[1];fits[[k]]<-q}

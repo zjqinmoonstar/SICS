@@ -632,7 +632,7 @@ scheme_A_table1_jobs <- function() {
 scheme_A_table1_config <- function(job) {
   T <- as.integer(job$T); pz <- as.integer(floor((job$jp+1)*T^.45)+1L)
   rf <- as.integer(floor((job$jp+3)*log(T))+1L); K <- job$dgp+2L
-  codex_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(floor(T*(1:(K-1))/K))+1L)
+  codex_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(floor(T*(1:(K-1))/K)))
 }
 
 scheme_A_generate <- function(configuration, seed, table1_positive_half=FALSE) {

@@ -350,7 +350,14 @@ path_rss<-function(y,X,path){
  z<-X[,path$selected,drop=FALSE]
  vapply(0:length(path$order),function(q)new_segment_rss(y,z,if(q)sort(path$order[seq_len(q)])else integer()),numeric(1))
 }
-ratio_count<-function(rss,rho){dd<--diff(rss);stopifnot(all(is.finite(dd)),all(dd>=-1e-6));r<-(dd[-1]+rho)/(dd[-length(dd)]+rho);low<-which(r<=.5)+1L;list(q=if(length(low))max(low)-1L else length(dd),ratios=r,fallback=!length(low))}
+ratio_count <- function(rss, rho, tuning=FALSE) {
+  dd <- -diff(rss)
+  stopifnot(all(is.finite(dd)), all(dd >= -1e-6))
+  r <- if (length(dd) >= 2L) (dd[-1L]+rho)/(dd[-length(dd)]+rho) else numeric()
+  low <- which(r <= .5)
+  q <- if (length(low)) max(low) else if (tuning) 0L else length(dd)
+  list(q=q, ratios=r, fallback=!length(low))
+}
 fold_loss<-function(y,X,f,path,q){fit<-prefix_fit(y[f$train],X[f$train,,drop=FALSE],path,q);p<-acc_predict(fit,X[f$validation,,drop=FALSE],f$train,f$validation);mean((y[f$validation]-p)^2)}
 match_count<-function(a,b,tolerance){
  a<-sort(a);b<-sort(b);i<-j<-1L;m<-0L
@@ -399,7 +406,7 @@ select_h<-function(y,X,d,method,ahs=seq(5,12,.5),Chs=seq(1.5,2,.1)){
 select_a1<-function(y,X,hcv,a1s=seq(2.5,13,1.5)){
  L<-matrix(Inf,length(a1s),length(hcv$outer))
  for(k in seq_along(hcv$outer)){f<-hcv$outer[[k]];p<-hcv$paths[[k]];rss<-path_rss(y[f$train],X[f$train,,drop=FALSE],p)
-  for(j in seq_along(a1s))L[j,k]<-tryCatch({z<-ratio_count(rss,a1s[j]*sqrt(length(f$train)));fold_loss(y,X,f,p,z$q)},error=function(e)Inf)
+  for(j in seq_along(a1s))L[j,k]<-tryCatch({z<-ratio_count(rss,a1s[j]*sqrt(length(f$train)),tuning=TRUE);fold_loss(y,X,f,p,z$q)},error=function(e)Inf)
  }
  scores<-rowMeans(L);good<-which(is.finite(scores));if(!length(good))stop('NO_VALID_A1')
  best<-good[order(scores[good],a1s[good])[1]]
@@ -407,7 +414,7 @@ select_a1<-function(y,X,hcv,a1s=seq(2.5,13,1.5)){
  se<-sd(L[best,])/sqrt(ncol(L));eligible<-good[scores[good]<=scores[best]+se]
  Q<-matrix(NA_integer_,length(a1s),length(hcv$outer))
  for(k in seq_along(hcv$outer)){f<-hcv$outer[[k]];p<-hcv$paths[[k]];rss<-path_rss(y[f$train],X[f$train,,drop=FALSE],p)
-  for(jj in eligible)Q[jj,k]<-ratio_count(rss,a1s[jj]*sqrt(length(f$train)))$q
+  for(jj in eligible)Q[jj,k]<-ratio_count(rss,a1s[jj]*sqrt(length(f$train)),tuning=TRUE)$q
  }
  complexity<-rowMeans(Q);j<-eligible[order(complexity[eligible],scores[eligible],a1s[eligible])[1]]
  list(a1=a1s[j],grid=a1s,loss=L,scores=scores,selected=j,min_loss_index=best,tolerance=se,eligible=eligible,fold_q=Q,complexity=complexity)
@@ -456,7 +463,7 @@ select_joint<-function(y,X,full_screen){
    rss<-path_rss(yy,xx,pp);z<-xx[,pp$selected,drop=FALSE];memo<-new.env(parent=emptyenv())
    rr<-function(bp){key<-paste0('bp:',paste(sort(bp),collapse=','));if(!exists(key,memo,inherits=FALSE))assign(key,new_segment_rss(yy,z,bp),memo);get(key,memo)}
    for(j in ids)tryCatch({
-    rho<-grid$a1[j]*sqrt(length(yy));rc<-ratio_count(rss,rho);bp<-sort(head(pp$order,rc$q));ic<-new_delete(bp,function(b)rr(b)+length(b)*rho)
+    rho<-grid$a1[j]*sqrt(length(yy));rc<-ratio_count(rss,rho,tuning=TRUE);bp<-sort(head(pp$order,rc$q));ic<-new_delete(bp,function(b)rr(b)+length(b)*rho)
     pts<-c(1L,ic$kept,length(yy)+1L);regs<-lapply(seq_len(length(pts)-1L),function(s){ix<-pts[s]:(pts[s+1L]-1L);fit<-new_ols(yy[ix],z[ix,,drop=FALSE]);if(!fit$ok)stop('JOINT_POST_IC1_OLS_FAILED');list(selected=pp$selected,fit=fit)})
     fit<-list(breaks=ic$kept,regimes=regs);prediction<-acc_predict(fit,X[f$validation,,drop=FALSE],f$train,f$validation);loss<-mean((y[f$validation]-prediction)^2);stopifnot(is.finite(loss))
     L[j,k]<-loss;Q[j,k]<-length(ic$kept)

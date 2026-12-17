@@ -7,10 +7,10 @@ out<-a[2];dir.create(out,recursive=TRUE,showWarnings=FALSE)
 dest<-file.path(out,sprintf("%03d.json",rep));stopifnot(!file.exists(dest))
 Sys.setenv(OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")
 source(file.path(base,"design_s.R"))
-design<-if(length(a)==3L)a[3] else "blocks"
-stopifnot(design%in%c("blocks","paper"))
-dat<-if(design=="paper")design_s(rep) else design_blocks(rep)
-stopifnot(dat$rep==rep,length(dat$y)==600,ncol(dat$X)==72,identical(as.integer(dat$breaks),c(201L,401L)),identical(as.integer(which(colSums(abs(dat$truth))>0)),if(design=="paper")c(2L,7L,13L,19L,61L,65L) else c(2L,7L,13L,19L,37L,41L)))
+design<-if(length(a)==3L)a[3] else "paper"
+stopifnot(design=="paper")
+dat<-design_s(rep)
+stopifnot(dat$rep==rep,length(dat$y)==600,ncol(dat$X)==72,identical(as.integer(dat$breaks),c(201L,401L)),identical(as.integer(which(colSums(abs(dat$truth))>0)),c(2L,7L,13L,19L,61L,65L)))
 source(file.path(base,"ratio_only_core.R"));arms<-list()
  for(arm in c('ratio','no_ratio')){
   RATIO_ENABLED<-arm=='ratio';score_cache<-new.env(parent=emptyenv())

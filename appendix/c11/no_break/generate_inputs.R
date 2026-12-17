@@ -1,5 +1,5 @@
-draw<-function(seed,scale,coordinate=9L){
- stopifnot(coordinate%in%c(9L,10L))
+draw<-function(seed,scale,coordinate=10L){
+ stopifnot(coordinate==10L)
  RNGkind('Mersenne-Twister','Inversion','Rejection');set.seed(seed)
  n<-600L;pz<-30L;pw<-10L;kappa<-runif(pz,.4,.6)
  ez<-matrix(rnorm(n*pz,sd=sqrt(2)),n,pz);e<-matrix(rnorm(n*pw,sd=sqrt(2)),n,pw)

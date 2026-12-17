@@ -37,7 +37,7 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 | C.8 | Rscript appendix/c08/generate.R . outputs/inputs 1,201,401 |
 | C.9 | Rscript appendix/c09/run.R appendix/c09 2 outputs/c09 |
 | C.10 | Rscript appendix/c10/recompute_table.R appendix/c10 outputs/c10.csv |
-| C.11 | Rscript appendix/c11/no_break/run.R appendix/c11/no_break 1 170911001 10 outputs/weak.json |
+| C.11 | Rscript appendix/c11/no_break/run.R appendix/c11/no_break 1 170911001 outputs/weak.json |
 | C.11 | Rscript appendix/c11/with_break/configure.R SCRATCH 1 200 |
 | C.12 | Rscript appendix/c12/run.R appendix/c12 sics REP outputs/s.json paper |
 | C.12 | Rscript appendix/c12/ratio/run.R REP outputs/ratio paper |
@@ -53,8 +53,8 @@ For C.8 generate IDs 1–600 in batches. Run Rscript appendix/c08/original/worke
 
 C.9 uses seven consecutive scenarios per replication for IDs 1–1400. For C.10 the last two optional arguments are design and replication. The Q matrix is required for the dense loading design.
 
-C.11 without breaks accepts a scale, a seed and coordinate 9 or 10 in the integrated block. For the break design run Rscript SCRATCH/generate_inputs.R SCRATCH and then Rscript SCRATCH/worker.R SCRATCH A_BP break REP. Repeat for TX, DP and Fusion. Use Rscript appendix/c11/with_break/summarize.R SCRATCH outputs/break.csv.
+C.11 without breaks places the weak signal on the tenth integrated predictor (column 40). The optional coordinate argument before the output path must be 10. For the break design run Rscript SCRATCH/generate_inputs.R SCRATCH and then Rscript SCRATCH/worker.R SCRATCH A_BP break REP. Repeat for TX, DP and Fusion. Use Rscript appendix/c11/with_break/summarize.R SCRATCH outputs/break.csv.
 
-For design S of C.12 choose sics, all or oracle. The ratio driver fits the paired alternatives without either information criterion. Both drivers accept blocks for independent stationary blocks of 36 and 24 variables, or paper for one correlated block of 60. The default is blocks. For design V use V as the arm and omit the fifth argument. Pool ratios with appendix/c12/ratio/summarize_fits.R and keep designs separate.
+For design S of C.12 choose sics, all or oracle. The ratio driver fits the paired alternatives without either information criterion. Both drivers use one correlated block of 60 stationary predictors and 12 integrated predictors. The active columns are 2, 7, 13, 19, 61 and 65. The optional design argument is paper. For design V use V as the arm and omit the fifth argument. Pool ratios with appendix/c12/ratio/summarize_fits.R.
 
 For C.14 run Rscript appendix/c14/run_one.R appendix/c14 SCRATCH A REP for A, B and AB and summarize with python appendix/c14/summarize_runs.py SCRATCH.

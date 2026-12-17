@@ -28,11 +28,11 @@ stopifnot(length(argv)%in%4:5)
 root<-normalizePath(argv[1]);arm<-argv[2];k<-as.integer(argv[3]);dest<-argv[4]
 stopifnot(arm%in%c('sics','all','oracle','V'),k%in%1:200,!file.exists(dest))
 source(file.path(root,'ratio','design_s.R'))
-design<-if(length(argv)==5L)argv[5] else 'blocks'
-stopifnot(design%in%c('blocks','paper'),arm!='V'||length(argv)==4L)
+design<-if(length(argv)==5L)argv[5] else 'paper'
+stopifnot(design=='paper',arm!='V'||length(argv)==4L)
 if(arm=='V'){
  dat<-design_v(k)
-}else dat<-if(design=='paper')design_s(k) else design_blocks(k)
+}else dat<-design_s(k)
 eng<-file.path(root,if(arm%in%c('all','sics'))'no_sics' else 'baseline')
 source(file.path(root,'adapter_engine.R'))
 setting<-list(screen=if(arm=='V')'sics' else arm)

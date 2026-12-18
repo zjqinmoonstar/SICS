@@ -26,7 +26,8 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 
 | Item | Command or source |
 |---|---|
-| C.1 | Rscript appendix/c01/formal/run.R 160 1 outputs/c01 |
+| C.1, original and generalized inverse | Rscript appendix/c01/formal/run.R 160 1 outputs/c01 |
+| C.1, ridge | Rscript appendix/c01/formal/ridge.R 160 1 outputs/ridge |
 | C.2 | Rscript appendix/c02/benchmark.R 200 outputs/time.csv |
 | C.3 | Rscript appendix/c03/confirm.R outputs/c03 1000 |
 | C.4 | Rscript appendix/c04/confirm.R outputs/c04 1 200 |
@@ -35,8 +36,8 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 | C.7 | Rscript appendix/c07/run500.R outputs/t500.json REP SEED paper |
 | C.7 | Rscript appendix/c07/historical_t600/run.R outputs/t600.json REP paper |
 | C.8 | Rscript appendix/c08/generate.R . outputs/inputs 1,201,401 |
-| C.9 | Rscript appendix/c09/run.R appendix/c09 2 outputs/c09 |
-| C.10 | Rscript appendix/c10/recompute_table.R appendix/c10 outputs/c10.csv |
+| C.9, Table 16 | Rscript appendix/tables16_17.R 16 1 1 outputs/t16 |
+| C.10, Table 17 | Rscript appendix/tables16_17.R 17 1 1 outputs/t17 |
 | C.11 | Rscript appendix/c11/no_break/run.R appendix/c11/no_break 1 170911001 outputs/weak.json |
 | C.11 | Rscript appendix/c11/with_break/configure.R SCRATCH 1 200 |
 | C.12 | Rscript appendix/c12/run.R appendix/c12 sics REP outputs/s.json paper |
@@ -45,13 +46,13 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 | C.14 | Rscript appendix/c14/generate_inputs.R SCRATCH |
 | C.15 | python empirical/score_forecasts.py --help |
 
-C.1 uses summarize.R for the complete grid. C.2 times only the screening calculation. In C.4 run workers 1–4 and use summarize.R. C.5 needs Table 1 fits saved with --save-fits. In C.6 collect the JSON lines for correlations 0, 0.3, 0.6 and 0.9 and pass the file to summarize_runs.py.
+For Table 9 run both C.1 commands for p in 160, 380, 390, 398, 402, 410, 450 and 500 and REP in 1–200. Use the cancor and ginv rows from formal/summarize.R for the first two rows. For the five ridge rows run Rscript appendix/summarize_tables.R 9 outputs/ridge. C.2 times only the screening calculation. In C.4 run workers 1–4 and use summarize.R. C.5 needs Table 1 fits saved with --save-fits. In C.6 collect the JSON lines for correlations 0, 0.3, 0.6 and 0.9 and pass the file to summarize_runs.py.
 
 C.7 accepts paper for the ceiling dates and grid for the 0.317/0.691 fractions plus one. The default is grid. Supply the seed explicitly for T=500. Keep each sample length and date rule separate and use appendix/c07/historical_t600/summarize.R on 200 draws.
 
 For C.8 generate IDs 1–600 in batches. Run Rscript appendix/c08/original/worker.R appendix/c08/original 1 outputs/inputs outputs/original and use normalized in place of original for the second arm. Both arms must use identical inputs. Check reference_match separately from input integrity. A false value means a new draw cannot be treated as the reference sample. Matching input envelopes may also be supplied directly. Run python appendix/c08/summarize_runs.py outputs/original outputs/normalized for the complete grid.
 
-C.9 uses seven consecutive scenarios per replication for IDs 1–1400. For C.10 the last two optional arguments are design and replication. The Q matrix is required for the dense loading design.
+For Tables 16 and 17 the arguments are TABLE DESIGN REP OUTPUT. Use designs 1–7 and 1–14 respectively, each with REP in 1–200. The drivers apply the seed offsets internally. Keep appendix/c10/Q_case19.rds in place. Run Rscript appendix/summarize_tables.R 16 outputs/t16 and Rscript appendix/summarize_tables.R 17 outputs/t17. The standalone c09/run.R and c10/recompute_table.R commands use separate tuning configurations.
 
 C.11 without breaks places the weak signal on the tenth integrated predictor (column 40). The optional coordinate argument before the output path must be 10. For the break design run Rscript SCRATCH/generate_inputs.R SCRATCH and then Rscript SCRATCH/worker.R SCRATCH A_BP break REP. Repeat for TX, DP and Fusion. Use Rscript appendix/c11/with_break/summarize.R SCRATCH outputs/break.csv.
 

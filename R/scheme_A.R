@@ -400,7 +400,6 @@ scheme_A_criteria <- function(dat, result) {
     if(length(r$selected))path[pt[k]:(pt[k+1]-1L),r$selected]<-matrix(r$fit$beta,pt[k+1]-pt[k],length(r$selected),byrow=TRUE)
   }
   mse<-mean(rowSums((path-dat$truth)^2));correct<-length(bp)==length(dat$breaks)
-  err<-if(correct)vapply(seq_along(fit$regimes),function(k){r<-fit$regimes[[k]];sum((r$fit$beta-dat$truth[truthpt[k],r$selected])^2)},numeric(1))else numeric()
 
   full_err<-if(correct)vapply(seq_along(fit$regimes),function(k) {
     r<-fit$regimes[[k]];beta<-numeric(p);beta[r$selected]<-r$fit$beta
@@ -410,9 +409,7 @@ scheme_A_criteria <- function(dat, result) {
   hd<-if(length(bp)&&length(dat$breaks)){dd<-abs(outer(bp,dat$breaks,'-'));max(apply(dd,1,min),apply(dd,2,min))}else if(!length(bp)&&!length(dat$breaks))0 else Inf
   list(CR=if(length(dat$support))length(intersect(result$path$selected,dat$support))/length(dat$support)else NA_real_,
     PCE=correct,HD=hd,HD100=100*hd/n,HD_infinite=is.infinite(hd),
-    RMSE_selected=if(correct)sqrt(sum(err)/K)else NA_real_,
-    full_regime_SSE=if(correct)sum(full_err)else NA_real_,
-    full_regime_error_norm=if(correct)sqrt(sum(full_err))else NA_real_,
+    full_regime_SSE=if(correct)sum(full_err)else NA_real_,true_regimes=K,
     path_mse=mse,full_path_RMSE=sqrt(mse),estimated_breaks=bp,true_breaks=dat$breaks,
     empty_estimate=!length(bp),under=length(bp)<length(dat$breaks),over=length(bp)>length(dat$breaks))
 }
@@ -435,17 +432,20 @@ scheme_A_summarize <- function(records) {
   avg<-function(v)if(length(v))mean(v)else NA_real_
   mcse<-function(v)if(length(v)>1L && all(is.finite(v)))sd(v)/sqrt(length(v))else NA_real_
   cr<-pick('CR');hd<-pick('HD');hd100<-pick('HD100');m<-pick('path_mse')
-  selected<-pick('RMSE_selected');selected<-selected[!is.na(selected)]
-  full_sse<-pick('full_regime_SSE');full_sse<-full_sse[!is.na(full_sse)]
+  correct<-pick('PCE')==1
+  full_sse<-pick('full_regime_SSE')[correct]
+  K<-pick('true_regimes')[correct]
+  rmse_den<-sum(K)
+  rmse<-if(rmse_den>0)sqrt(sum(full_sse)/rmse_den)else NA_real_
   pc<-vapply(records,function(r)as.numeric(isTRUE(r$ok)&&isTRUE(r$criteria$PCE)),numeric(1))
-  finite<-hd100[is.finite(hd100)];ur<-sqrt(avg(m));Rc<-length(selected)
+  finite<-hd100[is.finite(hd100)];ur<-sqrt(avg(m))
   list(attempts=length(records),returned=length(ok),failures=length(records)-length(ok),
     CR=avg(cr),CR_percent=100*avg(cr),CR_MCSE=mcse(cr),CR_denominator=length(ok),
     PCE=avg(pc),PCE_percent=100*avg(pc),PCE_MCSE=mcse(pc),PCE_denominator=length(records),
     HD=avg(hd),HD100=avg(hd100),HD100_MCSE=mcse(hd100),HD_denominator=length(ok),
     HD100_finite_mean=avg(finite),HD_finite_n=length(finite),HD_inf=sum(is.infinite(hd)),
-    RMSE_selected=avg(selected),RMSE_selected_MCSE=mcse(selected),RMSE_selected_denominator=Rc,
-    RMSE_full_joint=sqrt(avg(full_sse)),RMSE_full_joint_denominator=length(full_sse),
+    RMSE=rmse,RMSE_MCSE=if(is.finite(rmse)&&rmse>0)mcse(full_sse/K)/(2*rmse)else NA_real_,
+    RMSE_denominator=rmse_den,
     URMSE=ur,URMSE_MCSE=if(is.finite(ur)&&ur>0)mcse(m)/(2*ur)else NA_real_,URMSE_denominator=length(ok),
     full_path_mean_RMSE=avg(sqrt(m)),under=sum(pick('under')),over=sum(pick('over')),
     empty_estimates=sum(pick('empty_estimate')))

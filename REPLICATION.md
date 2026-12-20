@@ -16,7 +16,7 @@ Run the examples at the repository root. Use a separate writable output director
 | Figure 5 | Rscript figures/figure5/render.R TABLE2_CSV outputs/f5 |
 | Figure 6 | `python figures/figure6/plot_raw_cpi.py --source empirical/FRED-MD_2025m09.csv --out outputs/f6` |
 
-Table 1 uses cells 1–27 and Table 3 uses 31–57. Omit the comma-separated replication list for 200 fits per cell. Use the aggregate.R file in each of simulation/table2 and simulation/table3 to pool complete output. Table 1 distinguishes selected-coordinate RMSE and the full-vector measure. Keep both when comparing specifications. Use forecast origins for the period columns of Table 4.
+Table 1 uses cells 1–27 and Table 3 uses 31–57. Omit the comma-separated replication list for 200 fits per cell. Use the aggregate.R file in each of simulation/table2 and simulation/table3 to pool complete output. For Table 1, both coefficient error summaries use replications with the correct break count. `RMSE_selected` averages the per-replication root mean squared error on selected coordinates. `RMSE_full_joint` takes the square root of the mean of the summed squared full-vector errors across regimes. Divide `RMSE_full_joint` by the square root of the number of true regimes to obtain equation (4.4). Use forecast origins for the period columns of Table 4.
 
 The repository includes the official September 2025 FRED-MD vintage in `empirical/FRED-MD_2025m09.csv`. The Tables 4 and 5 command verifies the raw file and runs `empirical/prepare_panel.py` to generate `outputs/tables45/calendar.csv` before fitting the models. Figure 6 uses the same raw file.
 
@@ -36,7 +36,7 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 | C.5 | Rscript appendix/c05/from_table1_fits.R outputs/t1 outputs/c05.csv |
 | C.6 | Rscript appendix/c06/run_one.R appendix/c06 REP 0.3 |
 | C.7 | Rscript appendix/c07/run500.R outputs/t500.json REP SEED paper |
-| C.7 | Rscript appendix/c07/historical_t600/run.R outputs/t600.json REP paper |
+| C.7 | Rscript appendix/c07/t600/run.R outputs/t600.json REP paper |
 | C.8 | Rscript appendix/c08/generate.R . outputs/inputs 1,201,401 |
 | C.9, Table 16 | Rscript appendix/tables16_17.R 16 1 1 outputs/t16 |
 | C.10, Table 17 | Rscript appendix/tables16_17.R 17 1 1 outputs/t17 |
@@ -50,11 +50,11 @@ In the examples, REP denotes an integer from 1 to 200. Use distinct file names f
 
 For Table 9 run both C.1 commands for p in 160, 380, 390, 398, 402, 410, 450 and 500 and REP in 1–200. Use the cancor and ginv rows from formal/summarize.R for the first two rows. For the five ridge rows run Rscript appendix/summarize_tables.R 9 outputs/ridge. C.2 times only the screening calculation. In C.4 run workers 1–4 and use summarize.R. C.5 needs Table 1 fits saved with --save-fits. In C.6 collect the JSON lines for correlations 0, 0.3, 0.6 and 0.9 and pass the file to summarize_runs.py.
 
-C.7 accepts paper for the ceiling dates and grid for the 0.317/0.691 fractions plus one. The default is grid. Supply the seed explicitly for T=500. Keep each sample length and date rule separate and use appendix/c07/historical_t600/summarize.R on 200 draws.
+C.7 accepts paper for the ceiling dates and grid for the 0.317/0.691 fractions plus one. The default is grid. Supply the seed explicitly for T=500. Keep each sample length and date rule separate and use appendix/c07/t600/summarize.R on 200 draws.
 
-For C.8 generate IDs 1–600 in batches. Run Rscript appendix/c08/original/worker.R appendix/c08/original 1 outputs/inputs outputs/original and use normalized in place of original for the second arm. Both arms must use identical inputs. Check reference_match separately from input integrity. A false value means a new draw cannot be treated as the reference sample. Matching input envelopes may also be supplied directly. Run python appendix/c08/summarize_runs.py outputs/original outputs/normalized for the complete grid.
+For C.8 generate IDs 1–600 in batches. Run Rscript appendix/c08/original/worker.R appendix/c08/original 1 outputs/inputs outputs/original and use normalized in place of original for the second arm. Use the same generated input files for both arms. Each worker verifies the job ID and the input checksum. The summary also checks that the two arms used identical inputs. Run python appendix/c08/summarize_runs.py outputs/original outputs/normalized for the complete grid.
 
-For Tables 16 and 17 the arguments are TABLE DESIGN REP OUTPUT. Use designs 1–7 and 1–14 respectively, each with REP in 1–200. The drivers apply the seed offsets internally. Keep appendix/c10/Q_case19.rds in place. Run Rscript appendix/summarize_tables.R 16 outputs/t16 and Rscript appendix/summarize_tables.R 17 outputs/t17. The standalone c09/run.R and c10/recompute_table.R commands use separate tuning configurations.
+For Tables 16 and 17 the arguments are TABLE DESIGN REP OUTPUT. Use designs 1–7 and 1–14 respectively, each with REP in 1–200. The drivers apply the seed offsets internally. Keep appendix/c10/Q_dense.rds in place. Run Rscript appendix/summarize_tables.R 16 outputs/t16 and Rscript appendix/summarize_tables.R 17 outputs/t17. The standalone c09/run.R and c10/recompute_table.R commands use separate tuning configurations.
 
 C.11 without breaks places the weak signal on the tenth integrated predictor (column 40). The optional coordinate argument before the output path must be 10. For the break design run Rscript SCRATCH/generate_inputs.R SCRATCH and then Rscript SCRATCH/worker.R SCRATCH A_BP break REP. Repeat for TX, DP and Fusion. Use Rscript appendix/c11/with_break/summarize.R SCRATCH outputs/break.csv.
 

@@ -9,7 +9,7 @@ g <- new.env(); sys.source(file.path(base,"generator.R"),g)
 RNGkind("Mersenne-Twister","Inversion","Rejection")
 gen<-function(job, bp){
  T<-job$T; pz<-as.integer(floor((job$jp+1)*T^.45)+1L);rf<-as.integer(floor((job$jp+3)*log(T))+1L);K<-job$dgp+2L
- v<-g$codex_generate(g$codex_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(bp)),job$seed)
+ v<-g$sics_generate(g$sics_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(bp)),job$seed)
  target<-floor(2*pz/5)+1L;seg<-findInterval(1:T,v$breaks)+1L;before<-rep(c(-.5,1),length.out=K)[seg];after<-rep(c(.5,1),length.out=K)[seg]
  stopifnot(identical(as.numeric(v$truth[,target]),before))
  v$y<-v$y+v$X[,target]*(after-before);v$truth[,target]<-after

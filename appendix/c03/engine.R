@@ -1,9 +1,9 @@
 blockdev2_rule <- list(width=160L,step=20L,k=4L)
 blockdev2_data <- function(seed) {
-  a <- codex_generate(codex_config(id="baseline",pz=40L,pw=40L,rF=6L,d=16L),seed)
-  b <- codex_generate(codex_config(id="equal_sign_reversal",pz=40L,pw=40L,rF=6L,d=16L,
+  a <- sics_generate(sics_config(id="baseline",pz=40L,pw=40L,rF=6L,d=16L),seed)
+  b <- sics_generate(sics_config(id="equal_sign_reversal",pz=40L,pw=40L,rF=6L,d=16L,
                                   scenario="sign_reversal",breaks=201L),seed)
-  short <- codex_generate(codex_config(id="short_80",pz=40L,pw=40L,rF=6L,d=16L,
+  short <- sics_generate(sics_config(id="short_80",pz=40L,pw=40L,rF=6L,d=16L,
                                       scenario="short_regime",breaks=c(161L,241L)),seed)
   short$y <- short$y+(1.1-1)*short$truth[,9]*short$X[,9]
   short$truth[,9] <- 1.1*short$truth[,9]

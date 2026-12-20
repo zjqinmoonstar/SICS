@@ -62,7 +62,7 @@ for(e in experiments) {
         dgp<-lapply(e$dgp,function(x)if(is.list(x))unlist(x)else x)
 
         if('breaks'%in%names(e$dgp))dgp$breaks<-as.integer(unlist(e$dgp$breaks))
-        cfg<-do.call(codex_config,dgp)
+        cfg<-do.call(sics_config,dgp)
         dat<-scheme_A_generate(cfg,seed,isTRUE(e$table1_positive_half))
       } else {
         path<-e$input_rds

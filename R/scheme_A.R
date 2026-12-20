@@ -182,8 +182,8 @@ select_joint<-function(y,X,full_screen,nested_sizes=TRUE){
  ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
  ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-seq(2.5,13,1.5)
 
- legacy_sizes<-if(!nested_sizes)n else c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
- legal<-vapply(ahs,function(a)all(floor(a*legacy_sizes^.2)>full_screen$d+1L & 2*floor(a*legacy_sizes^.2)<=legacy_sizes) && all(floor(a*sizes^.2)>ds+1L),logical(1))
+ required_sizes<-if(!nested_sizes)n else c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
+ legal<-vapply(ahs,function(a)all(floor(a*required_sizes^.2)>full_screen$d+1L & 2*floor(a*required_sizes^.2)<=required_sizes) && all(floor(a*sizes^.2)>ds+1L),logical(1))
  ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')
  hg<-expand.grid(ah=ahs,Ch=Chs);grid<-expand.grid(hindex=seq_len(nrow(hg)),a1=a1s);grid$ah<-hg$ah[grid$hindex];grid$Ch<-hg$Ch[grid$hindex]
  L<-matrix(Inf,nrow(grid),length(outer));Q<-matrix(NA_integer_,nrow(grid),length(outer));errors<-matrix('',nrow(grid),length(outer))
@@ -220,7 +220,7 @@ fit_A<-function(dat,nested_sizes=TRUE){T<-length(dat$y)
 
  independent<-function(b){pt<-c(1L,sort(b),T+1L);sum(vapply(seq_len(length(pt)-1L),function(k){ix<-pt[k]:(pt[k+1L]-1L);a<-cbind(1,z[ix,,drop=FALSE]);q<-qr(a,tol=1e-10);stopifnot(q$rank==ncol(a));sum(qr.resid(q,dat$y[ix])^2)},numeric(1)))+length(b)*rho}
  current<-sort(bp0);indpath<-list(current)
- while(length(current)){v<-vapply(seq_along(current),function(j)independent(current[-j]),numeric(1));j<-which.min(v);if(v[j]>independent(current))break;current<-current[-j];indpath[[length(indpath)+1L]]<-current}
+ while(length(selected)){v<-vapply(seq_along(current),function(j)independent(current[-j]),numeric(1));j<-which.min(v);if(v[j]>independent(current))break;current<-current[-j];indpath[[length(indpath)+1L]]<-current}
  stopifnot(identical(as.integer(current),as.integer(bp)),length(indpath)==length(ic1$path))
  for(k in seq_along(ic1$path))stopifnot(identical(as.integer(indpath[[k]]),as.integer(ic1$path[[k]]$kept)),abs(independent(indpath[[k]])-ic1$path[[k]]$ic)<1e-6+1e-8*abs(ic1$path[[k]]$ic))
  prefix<-list(breaks=bp,screen=p$selected,actual=list())
@@ -228,11 +228,11 @@ fit_A<-function(dat,nested_sizes=TRUE){T<-length(dat$y)
 
 list(screen=d,hcv=hc,a1cv=ac,a2cv=a2cv,fit=fit,IC1=ic1,before=bp0,path=p,rss=rss,ratio=rc,rho=rho)}
 
-codex_assert <- function(condition, message) {
+sics_assert <- function(condition, message) {
   if (!isTRUE(condition)) stop(message, call. = FALSE)
 }
 
-codex_config <- function(id = "baseline", T = 400L, pz = 20L, pw = 20L,
+sics_config <- function(id = "baseline", T = 400L, pz = 20L, pw = 20L,
                          rF = 6L, breaks = NULL, scenario = "baseline", ...) {
   if (is.null(breaks)) breaks <- floor(c(1/3, 2/3) * T) + 1L
   configuration <- list(id=id, T=as.integer(T), pz=as.integer(pz), pw=as.integer(pw),
@@ -241,31 +241,31 @@ codex_config <- function(id = "baseline", T = 400L, pz = 20L, pw = 20L,
     M=ceiling(2*log(T)), Ch=1.25, rank_tol=1e-10, ratio_tol=1e-10,
     ratio_first=2L, delta=0L, penalty="paper_rss", omega1=1,
     omega2=1.5, signal_scale=1, jump_scale=1, rho=0, surrogate_rho=0, endogeneity=0,
-    y_scale=1, error_scale=1, version="codex_review_protocol_v1")
+    y_scale=1, error_scale=1)
   modifyList(configuration, list(...))
 }
 
-codex_gaussian_correlated <- function(T, p, rho = 0) {
+sics_gaussian_correlated <- function(T, p, rho = 0) {
   covariance <- rho^abs(outer(seq_len(p),seq_len(p),"-"))
   matrix(rnorm(T*p),T,p) %*% chol(covariance)
 }
 
-codex_generate <- function(configuration, seed) {
+sics_generate <- function(configuration, seed) {
   cfg <- configuration
   RNGkind(kind="Mersenne-Twister",normal.kind="Inversion",sample.kind="Rejection")
   set.seed(as.integer(seed))
   T <- cfg$T; pz <- cfg$pz; pw <- cfg$pw; p <- pz+pw; rF <- cfg$rF
-  codex_assert(pz >= 8 && pw >= 8 && rF > 0 && rF <= pw-2, "Invalid DGP dimensions")
+  sics_assert(pz >= 8 && pw >= 8 && rF > 0 && rF <= pw-2, "Invalid DGP dimensions")
   points <- c(1L, sort(cfg$breaks), T+1L)
-  codex_assert(all(diff(points)>1), "True regimes must contain at least two observations")
+  sics_assert(all(diff(points)>1), "True regimes must contain at least two observations")
 
-  ez <- sqrt(2)*codex_gaussian_correlated(T,pz,cfg$rho)
-  e <- sqrt(2)*codex_gaussian_correlated(T,pw,cfg$rho)
+  ez <- sqrt(2)*sics_gaussian_correlated(T,pz,cfg$rho)
+  e <- sqrt(2)*sics_gaussian_correlated(T,pw,cfg$rho)
   v <- sqrt(2)*matrix(rnorm(T*rF),T,rF)
   u <- sqrt(2)*rnorm(T)
   if (cfg$endogeneity != 0) {
     rho <- cfg$endogeneity
-    codex_assert(abs(rho)<1, "Innovation correlation must be less than one")
+    sics_assert(abs(rho)<1, "Innovation correlation must be less than one")
     u <- rho*v[,1]+sqrt(1-rho^2)*u
   }
   if (cfg$scenario == "heavy_tail") u <- sqrt(2/3)*rt(T,df=3)
@@ -322,7 +322,7 @@ codex_generate <- function(configuration, seed) {
   if (cfg$scenario == "surrogate") {
 
     rho <- cfg$surrogate_rho
-    codex_assert(abs(rho)<1,"Surrogate correlation must be less than one")
+    sics_assert(abs(rho)<1,"Surrogate correlation must be less than one")
     X[,1] <- rho*X[,active_z[1]]+sqrt(1-rho^2)*sqrt(var(X[,active_z[1]]))*rnorm(T)
   }
   beta <- cfg$signal_scale*beta
@@ -337,7 +337,7 @@ codex_generate <- function(configuration, seed) {
   if (cfg$scenario == "misspecified") signal <- signal+.5*(X[,active_z[1]]^2-mean(X[,active_z[1]]^2))
   y <- cfg$y_scale*(signal+u+mean_path)
   true_path <- cfg$y_scale*true_path
-  codex_assert(max(abs(crossprod(Q,beta[pz+seq_len(pw),,drop=FALSE]))) < 1e-7,
+  sics_assert(max(abs(crossprod(Q,beta[pz+seq_len(pw),,drop=FALSE]))) < 1e-7,
                "DGP failed cointegration constraint")
   list(y=y,X=X,truth=true_path,breaks=cfg$breaks,
        support=which(colSums(abs(true_path))>0),Q=Q,
@@ -357,11 +357,11 @@ scheme_A_table1_jobs <- function() {
 scheme_A_table1_config <- function(job) {
   T <- as.integer(job$T); pz <- as.integer(floor((job$jp+1)*T^.45)+1L)
   rf <- as.integer(floor((job$jp+3)*log(T))+1L); K <- job$dgp+2L
-  codex_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(floor(T*(1:(K-1))/K)))
+  sics_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(floor(T*(1:(K-1))/K)))
 }
 
 scheme_A_generate <- function(configuration, seed, table1_positive_half=FALSE) {
-  dat <- codex_generate(configuration,seed)
+  dat <- sics_generate(configuration,seed)
   if (isTRUE(table1_positive_half)) {
 
     T <- configuration$T; pz <- configuration$pz; K <- length(dat$breaks)+1L
@@ -402,7 +402,7 @@ scheme_A_criteria <- function(dat, result) {
   mse<-mean(rowSums((path-dat$truth)^2));correct<-length(bp)==length(dat$breaks)
   err<-if(correct)vapply(seq_along(fit$regimes),function(k){r<-fit$regimes[[k]];sum((r$fit$beta-dat$truth[truthpt[k],r$selected])^2)},numeric(1))else numeric()
 
-  paper_err<-if(correct)vapply(seq_along(fit$regimes),function(k) {
+  full_err<-if(correct)vapply(seq_along(fit$regimes),function(k) {
     r<-fit$regimes[[k]];beta<-numeric(p);beta[r$selected]<-r$fit$beta
     sum((beta-dat$truth[truthpt[k],])^2)
   },numeric(1))else numeric()
@@ -410,9 +410,9 @@ scheme_A_criteria <- function(dat, result) {
   hd<-if(length(bp)&&length(dat$breaks)){dd<-abs(outer(bp,dat$breaks,'-'));max(apply(dd,1,min),apply(dd,2,min))}else if(!length(bp)&&!length(dat$breaks))0 else Inf
   list(CR=if(length(dat$support))length(intersect(result$path$selected,dat$support))/length(dat$support)else NA_real_,
     PCE=correct,HD=hd,HD100=100*hd/n,HD_infinite=is.infinite(hd),
-    RMSE_current=if(correct)sqrt(sum(err)/K)else NA_real_,
-    paper_regime_SSE=if(correct)sum(paper_err)else NA_real_,
-    RMSE_paper_replication=if(correct)sqrt(sum(paper_err))else NA_real_,
+    RMSE_selected=if(correct)sqrt(sum(err)/K)else NA_real_,
+    full_regime_SSE=if(correct)sum(full_err)else NA_real_,
+    full_regime_error_norm=if(correct)sqrt(sum(full_err))else NA_real_,
     path_mse=mse,full_path_RMSE=sqrt(mse),estimated_breaks=bp,true_breaks=dat$breaks,
     empty_estimate=!length(bp),under=length(bp)<length(dat$breaks),over=length(bp)>length(dat$breaks))
 }
@@ -435,23 +435,20 @@ scheme_A_summarize <- function(records) {
   avg<-function(v)if(length(v))mean(v)else NA_real_
   mcse<-function(v)if(length(v)>1L && all(is.finite(v)))sd(v)/sqrt(length(v))else NA_real_
   cr<-pick('CR');hd<-pick('HD');hd100<-pick('HD100');m<-pick('path_mse')
-  current<-pick('RMSE_current');current<-current[!is.na(current)]
-  paper<-pick('paper_regime_SSE');paper<-paper[!is.na(paper)]
+  selected<-pick('RMSE_selected');selected<-selected[!is.na(selected)]
+  full_sse<-pick('full_regime_SSE');full_sse<-full_sse[!is.na(full_sse)]
   pc<-vapply(records,function(r)as.numeric(isTRUE(r$ok)&&isTRUE(r$criteria$PCE)),numeric(1))
-  finite<-hd100[is.finite(hd100)];ur<-sqrt(avg(m));Rc<-length(current)
+  finite<-hd100[is.finite(hd100)];ur<-sqrt(avg(m));Rc<-length(selected)
   list(attempts=length(records),returned=length(ok),failures=length(records)-length(ok),
     CR=avg(cr),CR_percent=100*avg(cr),CR_MCSE=mcse(cr),CR_denominator=length(ok),
     PCE=avg(pc),PCE_percent=100*avg(pc),PCE_MCSE=mcse(pc),PCE_denominator=length(records),
     HD=avg(hd),HD100=avg(hd100),HD100_MCSE=mcse(hd100),HD_denominator=length(ok),
     HD100_finite_mean=avg(finite),HD_finite_n=length(finite),HD_inf=sum(is.infinite(hd)),
-    RMSE_current=avg(current),RMSE_current_MCSE=mcse(current),RMSE_current_denominator=Rc,
-    RMSE_paper_formula_Rc=sqrt(avg(paper)),RMSE_paper_formula_denominator=length(paper),
-    RMSE_paper_formula_definition='sqrt(mean over Rc correct-count fits of sum of full-vector regime squared errors)); no division by K',
+    RMSE_selected=avg(selected),RMSE_selected_MCSE=mcse(selected),RMSE_selected_denominator=Rc,
+    RMSE_full_joint=sqrt(avg(full_sse)),RMSE_full_joint_denominator=length(full_sse),
     URMSE=ur,URMSE_MCSE=if(is.finite(ur)&&ur>0)mcse(m)/(2*ur)else NA_real_,URMSE_denominator=length(ok),
     full_path_mean_RMSE=avg(sqrt(m)),under=sum(pick('under')),over=sum(pick('over')),
-    empty_estimates=sum(pick('empty_estimate')),
-    denominators='PCE: all attempts (failed=0); CR/HD/URMSE: returned fits; both conditional RMSE variants: correct-count returned fits Rc',
-    manuscript_caveat='Section 4.1 conditional RMSE denominator is not explicit; paper_formula_Rc uses explicitly stated Rc and is not the current worker RMSE')
+    empty_estimates=sum(pick('empty_estimate')))
 }
 
 scheme_A_json_safe <- function(x) {

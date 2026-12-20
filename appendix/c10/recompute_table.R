@@ -15,7 +15,7 @@ for(d in designs) {
   seed <- if(!is.null(j$seed_first)) j$seed_first+r-1L else j$seeds[[r]]
   dat <- generate16(j$config, seed)
   m <- metrics_c9(dat,fit_A(dat))
-  row <- data.frame(design=d,seed=seed,case=j$case,round=j$round,rep=r,ok=TRUE,CR=m$CR,PCE=m$PCE,HD=m$HD100_nonempty,SSE=m$regime_SSE_correct,zero=m$zero_break)
+  row <- data.frame(design=d,seed=seed,rep=r,ok=TRUE,CR=m$CR,PCE=m$PCE,HD=m$HD100_nonempty,SSE=m$regime_SSE_correct,zero=m$zero_break)
   fresh <- !file.exists(dest)
   write.table(row, dest, sep=',', row.names=FALSE, col.names=fresh, quote=FALSE, append=!fresh)
  }

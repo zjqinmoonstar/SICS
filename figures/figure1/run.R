@@ -135,10 +135,10 @@ for(i in seq_len(nrep)){
  stopifnot(all(is.finite(sq[,i])),all(sq[,i]>0),all(sq[,i]<1))
  raw[,i]<-sqrt(sq[,i]); pear[,i]<-abs(drop(cor(d$X,d$y)))
  if(i %in% probe){
-  legacy_cc<-vapply(seq_len(p),function(j)stats::cancor(d$X[,-j,drop=FALSE],d$y)$cor[1],numeric(1))
-  legacy_pear<-vapply(seq_len(p),function(j)abs(stats::cor(d$X[,j],d$y)),numeric(1))
-  delta[as.character(i)]<-max(abs(sq[,i]-legacy_cc^2))
-  stopifnot(delta[as.character(i)]<1e-10,max(abs(pear[,i]-legacy_pear))<1e-14)
+  direct_cc<-vapply(seq_len(p),function(j)stats::cancor(d$X[,-j,drop=FALSE],d$y)$cor[1],numeric(1))
+  direct_pear<-vapply(seq_len(p),function(j)abs(stats::cor(d$X[,j],d$y)),numeric(1))
+  delta[as.character(i)]<-max(abs(sq[,i]-direct_cc^2))
+  stopifnot(delta[as.character(i)]<1e-10,max(abs(pear[,i]-direct_pear))<1e-14)
  }
  if(i%%20L==0L){cat("completed ",i,"/",nrep,"\n",sep="");flush.console()}
 }

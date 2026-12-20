@@ -12,10 +12,10 @@ data_study <- function(cfg, raw, validation = FALSE) {
   jp <- row$jp
   pz <- floor((jp + 1) * T^.45) + 1L
   rF <- floor((jp + 3) * log(T)) + 1L
-  conf <- codex_config(id = paste0("section4.4_cfg", cfg),
+  conf <- sics_config(id = paste0("section4.4_cfg", cfg),
                        T = T, pz = pz, pw = pz, rF = rF, breaks = integer())
   seed <- as.integer(if (validation) 1800000000 + cfg * 10000 + raw else 1700000000 + cfg * 100000 + raw)
-  dat <- codex_generate(conf, seed)
+  dat <- sics_generate(conf, seed)
   noise <- dat$y - rowSums(dat$X * dat$truth)
   beta <- numeric(2L * pz)
   beta[pz + seq_len(8)] <- .75 * row$b0

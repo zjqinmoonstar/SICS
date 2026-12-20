@@ -18,7 +18,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("calendar", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("--origins", nargs="+", help="restrict to specific origin dates for a smoke test")
+    p.add_argument("--origins", nargs="+", help="restrict to the specified forecast origins")
     args = p.parse_args()
     data = c.CalendarData.from_csv(args.calendar, information_note="frozen retrospective panel")
     spec = c.ModelSpec("FAR", "pca", information_mode="strict_h_step")

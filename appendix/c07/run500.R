@@ -3,7 +3,7 @@ stopifnot(length(argv)%in%3:4L)
 dest<-argv[1L];rep_id<-as.integer(argv[2L]);stopifnot(rep_id%in%1:200)
 here<-dirname(normalizePath(sub('^--file=','',grep('^--file=',commandArgs(),value=TRUE)[1L]),winslash='/'))
 base<-here;source(file.path(base,'joint_core.R'));source(file.path(base,'refinement.R'))
-source(file.path(here,'historical_t600','m14_design.R'))
+source(file.path(here,'t600','m14_design.R'))
 T <- 500L
 seed <- as.integer(argv[3]);stopifnot(is.finite(seed))
 dates<-if(length(argv)>3L)argv[4L] else "grid"

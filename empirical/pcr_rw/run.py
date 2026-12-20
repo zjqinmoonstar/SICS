@@ -72,7 +72,7 @@ def main():
     p.add_argument("calendar", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--workers", type=int, default=4)
-    p.add_argument("--origins", nargs="+", help="restrict to specific origin dates for a smoke test")
+    p.add_argument("--origins", nargs="+", help="restrict to the specified forecast origins")
     args = p.parse_args()
     assert args.workers >= 1
     origins = pd.date_range("1990-01-01", "2023-12-01", freq="MS").strftime("%Y-%m-%d")

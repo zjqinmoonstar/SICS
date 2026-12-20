@@ -11,4 +11,4 @@ load_functions('r06.R','reference_cv')
 
 for(e in parse(file.path(root,'sources/r06.R')))if(is.call(e)&&identical(e[[1]],as.name('<-'))&&identical(e[[2]],as.name('candidates_new')))eval(e,envir=.GlobalEnv)
 stopifnot(identical(candidates_new,c(1.75,1.8,1.85,1.9,1.95,2,2.05,2.1,2.15,2.2,2.25,2.3)))
-load_functions('generator.R',c('codex_assert','codex_config','codex_gaussian_correlated','codex_generate'))
+load_functions('generator.R',c('sics_assert','sics_config','sics_gaussian_correlated','sics_generate'))

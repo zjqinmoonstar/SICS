@@ -2,12 +2,9 @@
   "designs": [
     {
       "design": 1,
-      "case": 6,
-      "round": 2,
       "config": {
         "scenario": "baseline",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -17,12 +14,9 @@
     },
     {
       "design": 2,
-      "case": 7,
-      "round": 2,
       "config": {
         "scenario": "no_break",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -32,12 +26,9 @@
     },
     {
       "design": 3,
-      "case": 8,
-      "round": 2,
       "config": {
         "scenario": "entry_exit",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -47,12 +38,9 @@
     },
     {
       "design": 4,
-      "case": 10,
-      "round": 2,
       "config": {
         "scenario": "sign_control",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -62,12 +50,9 @@
     },
     {
       "design": 5,
-      "case": 11,
-      "round": 2,
       "config": {
         "scenario": "sign_unbalanced",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -77,12 +62,9 @@
     },
     {
       "design": 6,
-      "case": 14,
-      "round": 2,
       "config": {
         "scenario": "irregular",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -92,12 +74,9 @@
     },
     {
       "design": 7,
-      "case": 16,
-      "round": 2,
       "config": {
         "scenario": "heavy_tail",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "tail_df": 6,
@@ -108,12 +87,9 @@
     },
     {
       "design": 8,
-      "case": 17,
-      "round": 2,
       "config": {
         "scenario": "heteroskedastic",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "hetero_weight": 0.4222222222222222,
@@ -124,12 +100,9 @@
     },
     {
       "design": 9,
-      "case": 19,
-      "round": 2,
       "config": {
         "scenario": "dense_cointegration",
         "T": 600,
-        "design_round": 2,
         "rho": 0.4777777777777778,
         "crossrho": 0.15,
         "coefficient_multiplier": 1.0222222222222221
@@ -139,12 +112,9 @@
     },
     {
       "design": 10,
-      "case": 23,
-      "round": 6,
       "config": {
         "scenario": "weak_coefficients",
         "T": 600,
-        "design_round": 2,
         "weak_scale": 0.7833333333333333,
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
@@ -155,12 +125,9 @@
     },
     {
       "design": 11,
-      "case": 24,
-      "round": 6,
       "config": {
         "scenario": "weak_breaks",
         "T": 600,
-        "design_round": 2,
         "jump_scale": 0.7111111111111111,
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
@@ -171,12 +138,9 @@
     },
     {
       "design": 12,
-      "case": 25,
-      "round": 6,
       "config": {
         "scenario": "close",
         "T": 600,
-        "design_round": 2,
         "close_gap": 92,
         "rho": 0.3888888888888889,
         "crossrho": 0.15,
@@ -187,12 +151,9 @@
     },
     {
       "design": 13,
-      "case": 27,
-      "round": 2,
       "config": {
         "scenario": "correlated",
         "T": 600,
-        "design_round": 2,
         "crossrho": 0.15,
         "innovation_scale": [
           0.7611111111111111,
@@ -206,13 +167,10 @@
     },
     {
       "design": 14,
-      "case": 21,
-      "round": 1,
       "config": {
         "scenario": "growing",
         "T": 600,
         "m": 3,
-        "design_round": 2,
         "rho": 0.5,
         "crossrho": 0.15,
         "coefficient_multiplier": 1

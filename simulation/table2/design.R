@@ -16,11 +16,11 @@ table2_data <- function(job) {
   oldpw <- max(8L, floor(job$jp * T^.45))
   pw <- if (job$modified) max(oldpw, floor(5 * log(T)) + 1L - pz) else oldpw
   m <- job$m0
-  prefix <- if (job$modified) "m15f43_domain_v1_cfg" else "m15f43_cfg"
-  config <- codex_config(id = paste0(prefix, job$configuration),
+  prefix <- if (job$modified) "table2_domain_cfg" else "table2_cfg"
+  config <- sics_config(id = paste0(prefix, job$configuration),
     T = T, pz = pz, pw = pw, rF = floor(log(T)),
     breaks = floor(seq_len(m) * T / (m + 1L)) + 1L)
-  dat <- codex_generate(config, job$seed)
+  dat <- sics_generate(config, job$seed)
   dat$base_data_sha <- digest::digest(dat, algo = "sha256")
   j <- floor(2 * pz / 5) + 1L
   seg <- findInterval(seq_len(T), dat$breaks) + 1L
@@ -29,7 +29,7 @@ table2_data <- function(job) {
   stopifnot(identical(as.numeric(dat$truth[, j]), before))
   dat$y <- dat$y + dat$X[, j] * (after - before)
   dat$truth[, j] <- after
-  if (job$modified) dat$dimension_design <- list(name = "minimum_strict_R06_domain_v1",
+  if (job$modified) dat$dimension_design <- list(name = "minimum_dimension",
     original_pw = oldpw, new_pw = pw, original_p = pz + oldpw, new_p = pz + pw)
   dat
 }

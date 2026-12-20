@@ -37,7 +37,7 @@ class ModelSpec:
     l1_ratio: float = 0.5
     max_iter: int = 20000
     tol: float = 1e-7
-    information_mode: str = 'user_target_minus_one'
+    information_mode: str = 'target_minus_one'
     candidates: tuple[dict, ...] = ()
     cv_months: int = 12
     min_cv: int = 6
@@ -45,7 +45,7 @@ class ModelSpec:
     def validate(self):
         if self.kind not in {'ar', 'ols', 'pca', 'ridge', 'lasso', 'elasticnet'}:
             raise ForecastError('unknown_model_kind')
-        if self.information_mode not in {'user_target_minus_one', 'strict_h_step'}:
+        if self.information_mode not in {'target_minus_one', 'strict_h_step'}:
             raise ForecastError('unknown_information_mode')
         def integer(v):
             return isinstance(v, (int, np.integer)) and not isinstance(v, (bool, np.bool_))
@@ -146,7 +146,7 @@ def make_case(data, target, h, spec):
     spec.validate()
     if not isinstance(h, (int, np.integer)) or isinstance(h, (bool, np.bool_)) or h < 1:
         raise ForecastError('h_must_be_positive_integer')
-    t = month_id(target); cutoff = t - (1 if spec.information_mode == 'user_target_minus_one' else h)
+    t = month_id(target); cutoff = t - (1 if spec.information_mode == 'target_minus_one' else h)
     test = t-h
     xx, available, names = design(data, spec)
     ix = data.frame.index.to_numpy(); yy_month = ix+h
@@ -237,7 +237,7 @@ def fit_predict(x, y, xp, spec):
 
 
 def tune(data,target,h,spec):
-    t=month_id(target); cutoff=t-(1 if spec.information_mode=='user_target_minus_one' else h)
+    t=month_id(target); cutoff=t-(1 if spec.information_mode=='target_minus_one' else h)
     
     end=cutoff-data.target_release_lag
     valmonths=range(end-spec.cv_months+1,end+1)
@@ -282,7 +282,7 @@ def forecast_one(data,target,h,spec,arm='unspecified'):
         t=month_id(target)
         base.update(information_mode=spec.information_mode,window_months=spec.window_months,
                     test_feature=date_label(t-h),
-                    estimation_cutoff=date_label(t-(1 if spec.information_mode=='user_target_minus_one' else h)))
+                    estimation_cutoff=date_label(t-(1 if spec.information_mode=='target_minus_one' else h)))
         chosen,cv=tune(data,target,h,spec) if spec.candidates else (spec,{})
         x,y,xp,meta=make_case(data,target,h,chosen)
         base.update(meta,tuning=cv,selected_config=asdict(chosen))

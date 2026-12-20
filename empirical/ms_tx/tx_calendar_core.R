@@ -39,7 +39,7 @@ tx_screen <- function(x,y,epsilon=2.5*ncol(x)/nrow(x)) {
  }
  list(points=points,trace=trace,epsilon=epsilon,radius=radius,stop_reason=stop_reason,
       initial_candidate_count=length(tx_initial_candidates(n,radius)),candidate_rule='paper_both_endpoints_strict_distance',
-      stopping_rule='user_first_strict_increase_remove_and_stop_equal_retained')
+      stopping_rule='remove_on_first_strict_increase')
 }
 
 tx_groups_to_breaks <- function(beta,index,p) {
@@ -86,8 +86,8 @@ run_tx <- function(pair,seed,original_functions) {
  if(epsilon>0.5){
 
   screen<-list(points=1L,trace=list(),epsilon=epsilon,radius=nrow(pair$x)*epsilon,
-    initial_candidate_count=0L,stop_reason='user_epsilon_strictly_above_half_skip_GFRS_AGL',
-    candidate_rule='paper_both_endpoints_strict_distance',stopping_rule='user_first_strict_increase_remove_and_stop_equal_retained',fastpath=TRUE)
+    initial_candidate_count=0L,stop_reason='epsilon_above_half_skip_GFRS_AGL',
+    candidate_rule='paper_both_endpoints_strict_distance',stopping_rule='remove_on_first_strict_increase',fastpath=TRUE)
   agl<-list(breaks=1L,index=1L,stage='epsilon_fastpath_AGL_not_called',lambda=numeric(),gbic=numeric())
  }else{screen<-tx_screen(pair$x,pair$y,epsilon);agl<-tx_agl(pair$x,pair$y,screen$points)}
  regime<-tx_latest_regime(pair,agl$breaks)

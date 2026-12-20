@@ -357,10 +357,10 @@ select_joint <- function(y, X, full_screen) {
     ahs <- seq(5, 12, 0.5)
     Chs <- seq(1.5, 2, 0.1)
     a1s <- seq(0.5, 10, 0.5)
-    legacy_sizes <- c(n, sizes, unlist(lapply(outer, function(f) vapply(fold30(length(f$train), 5L), function(g) length(g$train), 
+    required_sizes <- c(n, sizes, unlist(lapply(outer, function(f) vapply(fold30(length(f$train), 5L), function(g) length(g$train),
         integer(1)))))
-    legal <- vapply(ahs, function(a) all(floor(a * legacy_sizes^0.2) > full_screen$d + 1L & 2 * floor(a * legacy_sizes^0.2) <= 
-        legacy_sizes) && all(floor(a * sizes^0.2) > ds + 1L), logical(1))
+    legal <- vapply(ahs, function(a) all(floor(a * required_sizes^0.2) > full_screen$d + 1L & 2 * floor(a * required_sizes^0.2) <=
+        required_sizes) && all(floor(a * sizes^0.2) > ds + 1L), logical(1))
     ahs <- ahs[legal]
     if (!length(ahs)) 
         stop("NO_COMMON_LEGAL_JOINT_GRID")

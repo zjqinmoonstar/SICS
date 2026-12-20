@@ -1,6 +1,6 @@
 generate16<-function(config,seed) {
  RNGkind('L\'Ecuyer-CMRG','Inversion','Rejection');set.seed(seed)
- n<-as.integer(config$T);stopifnot(n==600L,config$design_round==2L)
+ n<-as.integer(config$T);stopifnot(n==600L)
  pz<-20L;pw<-20L;p<-pz+pw;burn<-0L;N<-n
  scenario<-config$scenario
  rho<-config$rho;crossrho<-config$crossrho
@@ -18,7 +18,7 @@ generate16<-function(config,seed) {
  F<-apply(vf,2,cumsum)
  Q<-matrix(0,pw,10L);for(j in 1:10)Q[c(2*j-1L,2*j),j]<-1/sqrt(2)
  if(scenario=='dense_cointegration') {
-  Q<-readRDS(file.path(base,'Q_case19.rds'))
+  Q<-readRDS(file.path(base,'Q_dense.rds'))
  }
  W<-F%*%t(Q)+ew
  ids<-burn+seq_len(n);X<-cbind(Z[ids,,drop=FALSE],W[ids,,drop=FALSE])

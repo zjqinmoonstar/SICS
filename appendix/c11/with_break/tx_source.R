@@ -1,6 +1,6 @@
 
 
-codex_assert <- function(condition, message) {
+sics_assert <- function(condition, message) {
     if (!isTRUE(condition)) 
         stop(message, call. = FALSE)
 }
@@ -31,20 +31,20 @@ new_tx_ols <- function(y, X, tolerance = 1e-10) {
 new_tx_segments <- function(y, X, breaks = integer(), tolerance = 1e-10) {
     X <- as.matrix(X)
     n <- length(y)
-    codex_assert(is.numeric(breaks) && all(is.finite(breaks)) && all(breaks == as.integer(breaks)) && identical(as.integer(breaks), 
+    sics_assert(is.numeric(breaks) && all(is.finite(breaks)) && all(breaks == as.integer(breaks)) && identical(as.integer(breaks),
         sort(unique(as.integer(breaks)))) && all(breaks > 1L & breaks <= n), "TX breaks must be distinct sorted first-new-regime dates")
     points <- c(1L, as.integer(breaks), n + 1L)
     fits <- vector("list", length(points) - 1L)
     for (i in seq_along(fits)) {
         at <- seq.int(points[i], points[i + 1L] - 1L)
         fits[[i]] <- new_tx_ols(y[at], X[at, , drop = FALSE], tolerance)
-        codex_assert(fits[[i]]$ok, paste("TX infeasible segment", i, fits[[i]]$reason))
+        sics_assert(fits[[i]]$ok, paste("TX infeasible segment", i, fits[[i]]$reason))
     }
     list(breaks = as.integer(breaks), points = points, fits = fits, rss = sum(vapply(fits, `[[`, numeric(1), "rss")))
 }
 
 new_tx_ic <- function(rss, n, p, break_count, eta = 0) {
-    codex_assert(length(rss) == 1L && is.finite(rss) && rss > 0, "TX logarithmic IC requires strictly positive finite RSS")
+    sics_assert(length(rss) == 1L && is.finite(rss) && rss > 0, "TX logarithmic IC requires strictly positive finite RSS")
     n * log(rss/n) + p * break_count * (log(n) + 2 * eta * log(n * p))
 }
 
@@ -52,7 +52,7 @@ new_tx_gfrs <- function(y, X, epsilon = 0.05, tolerance = 1e-10) {
     X <- as.matrix(X)
     n <- length(y)
     p <- ncol(X)
-    codex_assert(is.finite(epsilon) && epsilon > 0 && epsilon < 0.5, "Invalid TX epsilon")
+    sics_assert(is.finite(epsilon) && epsilon > 0 && epsilon < 0.5, "Invalid TX epsilon")
     eta <- 1 - log(n)/(3 * log(n * p))
     current <- new_tx_segments(y, X, tolerance = tolerance)
     current_ic <- new_tx_ic(current$rss, n, p, 0L, eta)
@@ -94,7 +94,7 @@ new_tx_gfrs <- function(y, X, epsilon = 0.05, tolerance = 1e-10) {
         }
         selected_order <- c(selected_order, as.integer(dates[j]))
         current <- new_tx_segments(y, X, as.integer(proposed), tolerance)
-        codex_assert(abs(current$rss - scores[j]) < 1e-08 * max(1, current$rss), "TX local/global RSS mismatch")
+        sics_assert(abs(current$rss - scores[j]) < 1e-08 * max(1, current$rss), "TX local/global RSS mismatch")
         current_ic <- new_tx_ic(current$rss, n, p, length(proposed), eta)
     }
     list(breaks = current$breaks, order = selected_order, fit = current, history = history, epsilon = epsilon, eta = eta, 
@@ -104,7 +104,7 @@ new_tx_gfrs <- function(y, X, epsilon = 0.05, tolerance = 1e-10) {
 new_tx_design <- function(X, breaks = integer()) {
     X <- as.matrix(X)
     n <- nrow(X)
-    codex_assert(is.numeric(breaks) && all(is.finite(breaks)) && all(breaks == as.integer(breaks)) && identical(as.integer(breaks), 
+    sics_assert(is.numeric(breaks) && all(is.finite(breaks)) && all(breaks == as.integer(breaks)) && identical(as.integer(breaks),
         sort(unique(as.integer(breaks)))) && all(breaks > 1 & breaks <= n), "TX cumulative design dates invalid")
     result <- X
     for (date in breaks) result <- cbind(result, X * as.numeric(seq_len(n) >= date))
@@ -138,26 +138,26 @@ new_tx_bea <- function(y, X, breaks, tolerance = 1e-10) {
 }
 
 new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolerance = 1e-14, kkt_tolerance = 1e-06) {
-    codex_assert(requireNamespace("gglasso", quietly = TRUE), "gglasso is required for TX AGL")
+    sics_assert(requireNamespace("gglasso", quietly = TRUE), "gglasso is required for TX AGL")
     X <- as.matrix(X)
     n <- length(y)
     p <- ncol(X)
     m <- length(breaks)
-    codex_assert(gamma > 0 && is.finite(gamma), "Invalid TX adaptive exponent")
+    sics_assert(gamma > 0 && is.finite(gamma), "Invalid TX adaptive exponent")
     base <- new_tx_ols(y, X, tolerance)
-    codex_assert(base$ok, paste("TX baseline failure", base$reason))
+    sics_assert(base$ok, paste("TX baseline failure", base$reason))
     if (m == 0L) 
         return(list(breaks = integer(), reason = "no_GFRS_candidates", base = base))
     design <- new_tx_design(X, breaks)
     initial <- new_tx_ols(y, design, tolerance)
-    codex_assert(initial$ok, paste("TX initial cumulative OLS failure", initial$reason))
+    sics_assert(initial$ok, paste("TX initial cumulative OLS failure", initial$reason))
     initial_blocks <- matrix(initial$beta, p, m + 1L)
     initial_norms <- sqrt(colSums(initial_blocks[, -1L, drop = FALSE]^2))
     eligible <- which(initial_norms > 0)
     if (!length(eligible)) 
         return(list(breaks = integer(), reason = "all_initial_jumps_exactly_zero", initial = initial))
     weights <- initial_norms[eligible]^(-gamma)
-    codex_assert(all(is.finite(weights) & weights > 0), "TX adaptive group weights overflow")
+    sics_assert(all(is.finite(weights) & weights > 0), "TX adaptive group weights overflow")
     columns <- unlist(lapply(eligible, function(g) seq.int(g * p + 1L, (g + 1L) * p)))
     jumps <- design[, columns, drop = FALSE]
     baseline_qr <- qr(sweep(X, 2, sqrt(colSums(X^2)), "/"), tol = tolerance, LAPACK = FALSE)
@@ -167,12 +167,12 @@ new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolera
     lambda_max <- max(sqrt(colSums(gradients_at_null^2))/weights)
     if (lambda_max == 0) 
         return(list(breaks = integer(), reason = "zero_jump_gradient", initial = initial))
-    codex_assert(is.finite(lambda_max) && lambda_max > 0, "TX lambda_max invalid")
+    sics_assert(is.finite(lambda_max) && lambda_max > 0, "TX lambda_max invalid")
     lambda <- exp(seq(log(lambda_max), log(lambda_max * 1e-04), length.out = 40L))
     fit <- gglasso::gglasso(x = residualized_jumps, y = residualized_y, group = rep(seq_along(eligible), each = p), pf = weights, 
         loss = "ls", lambda = lambda/2, intercept = FALSE, eps = solver_tolerance, maxit = 1000000L, dfmax = length(eligible) + 
             1L, pmax = length(eligible))
-    codex_assert(fit$jerr == 0 && length(fit$lambda) == 40L, "TX AGL solver did not return the complete path")
+    sics_assert(fit$jerr == 0 && length(fit$lambda) == 40L, "TX AGL solver did not return the complete path")
     jump_coefficients <- as.matrix(fit$beta)
     solver_endpoint <- jump_coefficients[, 1L]
     jump_coefficients[, 1L] <- 0
@@ -183,7 +183,7 @@ new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolera
     kkt <- raw_kkt <- objective <- numeric(40L)
     for (l in seq_len(40L)) {
         base_at_lambda <- new_tx_ols(y - drop(jumps %*% jump_coefficients[, l]), X, tolerance)
-        codex_assert(base_at_lambda$ok, "TX conditional base fit failed")
+        sics_assert(base_at_lambda$ok, "TX conditional base fit failed")
         theta[seq_len(p), l] <- base_at_lambda$beta
         residual <- drop(y - design %*% theta[, l])
         gradient <- matrix(2 * drop(crossprod(design, residual))/n, p, m + 1L)
@@ -202,7 +202,7 @@ new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolera
         }
         kkt[l] <- max(violations)
         raw_kkt[l] <- max(raw_violations)
-        codex_assert(kkt[l] <= kkt_tolerance, paste("TX AGL KKT failure at grid point", l, kkt[l]))
+        sics_assert(kkt[l] <= kkt_tolerance, paste("TX AGL KKT failure at grid point", l, kkt[l]))
         blocks <- matrix(theta[, l], p, m + 1L)
         selected_groups <- which(colSums(blocks[, -1L, drop = FALSE]^2) > 0)
         support[[l]] <- as.integer(breaks[selected_groups])
@@ -213,7 +213,7 @@ new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolera
     }
     chosen <- which.min(bic)
     endpoint_difference <- max(abs(solver_endpoint))
-    codex_assert(endpoint_difference <= 1e-05 * max(1, max(abs(initial$beta))), "TX solver disagrees materially with the analytic lambda_max endpoint")
+    sics_assert(endpoint_difference <= 1e-05 * max(1, max(abs(initial$beta))), "TX solver disagrees materially with the analytic lambda_max endpoint")
     list(breaks = support[[chosen]], chosen = chosen, lambda = lambda, package_lambda = lambda/2, lambda_max = lambda_max, 
         initial = initial, initial_group_norms = initial_norms, eligible_groups = eligible, weights = weights, theta = theta, 
         support = support, refit_rss = rss, bic = bic, objective = objective, kkt_relative = kkt, kkt_absolute = raw_kkt, 
@@ -222,17 +222,17 @@ new_tx_agl <- function(y, X, breaks, gamma = 1, tolerance = 1e-10, solver_tolera
 }
 
 new_tx_alasso <- function(y, X, lambda, gamma = 1, tolerance = 1e-10, solver_tolerance = 1e-12, kkt_tolerance = 1e-06) {
-    codex_assert(requireNamespace("glmnet", quietly = TRUE), "glmnet is required for TX ALasso")
+    sics_assert(requireNamespace("glmnet", quietly = TRUE), "glmnet is required for TX ALasso")
     X <- as.matrix(X)
     n <- length(y)
     p <- ncol(X)
-    codex_assert(length(lambda) > 0 && all(is.finite(lambda) & lambda > 0) && all(diff(lambda) <= 0), "TX ALasso lambda must be a positive descending raw-RSS grid")
+    sics_assert(length(lambda) > 0 && all(is.finite(lambda) & lambda > 0) && all(diff(lambda) <= 0), "TX ALasso lambda must be a positive descending raw-RSS grid")
     initial <- new_tx_ols(y, X, tolerance)
-    codex_assert(initial$ok, paste("TX ALasso initial OLS failure", initial$reason))
-    codex_assert(gamma > 0 && is.finite(gamma), "Invalid TX ALasso adaptive exponent")
+    sics_assert(initial$ok, paste("TX ALasso initial OLS failure", initial$reason))
+    sics_assert(gamma > 0 && is.finite(gamma), "Invalid TX ALasso adaptive exponent")
     eligible <- which(abs(initial$beta) > 0)
     weights <- abs(initial$beta[eligible])^(-gamma)
-    codex_assert(all(is.finite(weights) & weights > 0), "TX coordinate weights overflow")
+    sics_assert(all(is.finite(weights) & weights > 0), "TX coordinate weights overflow")
     coefficients <- matrix(0, p, length(lambda))
     package_lambda <- numeric()
     if (length(eligible) == 1L) {
@@ -243,11 +243,11 @@ new_tx_alasso <- function(y, X, lambda, gamma = 1, tolerance = 1e-10, solver_tol
     }
     else if (length(eligible) > 1L) {
         package_lambda <- lambda * sum(weights)/(2 * n * length(eligible))
-        codex_assert(all(is.finite(package_lambda) & package_lambda > 0), "TX glmnet lambda overflow")
+        sics_assert(all(is.finite(package_lambda) & package_lambda > 0), "TX glmnet lambda overflow")
         fit <- glmnet::glmnet(X[, eligible, drop = FALSE], y, alpha = 1, lambda = package_lambda, penalty.factor = weights, 
             standardize = FALSE, intercept = FALSE, thresh = solver_tolerance, maxit = 1000000L, dfmax = length(eligible) + 
                 1L, pmax = length(eligible))
-        codex_assert(fit$jerr == 0 && length(fit$lambda) == length(lambda), "TX ALasso solver returned an incomplete path")
+        sics_assert(fit$jerr == 0 && length(fit$lambda) == length(lambda), "TX ALasso solver returned an incomplete path")
         coefficients[eligible, ] <- as.matrix(fit$beta)
     }
     kkt <- objective <- numeric(length(lambda))
@@ -269,7 +269,7 @@ new_tx_alasso <- function(y, X, lambda, gamma = 1, tolerance = 1e-10, solver_tol
             violation[j] <- raw/max(1, abs(gradient[j]), lambda[l] * weights[j])
         }
         kkt[l] <- max(c(0, violation))
-        codex_assert(kkt[l] <= kkt_tolerance, paste("TX ALasso KKT failure at grid point", l, kkt[l]))
+        sics_assert(kkt[l] <= kkt_tolerance, paste("TX ALasso KKT failure at grid point", l, kkt[l]))
         objective[l] <- sum(residual^2) + lambda[l] * sum(weights * abs(coefficients[eligible, l]))
     }
     list(coefficients = coefficients, initial = initial, eligible = eligible, weights = weights, lambda = lambda, package_lambda = package_lambda, 
@@ -321,8 +321,8 @@ new_tx_lasso_polish <- function(y, X, weights, lambda, beta, kkt_tolerance = 1e-
 new_tx_alasso_cv <- function(y, X, c_grid, T_reference = length(y), fold_count = 5L, gamma = 1, tolerance = 1e-10) {
     n <- length(y)
     X <- as.matrix(X)
-    codex_assert(fold_count >= 3 && fold_count <= n && T_reference > exp(1), "Invalid TX CV scale/folds")
-    codex_assert(length(c_grid) > 0 && all(is.finite(c_grid) & c_grid > 0), "Invalid TX c grid")
+    sics_assert(fold_count >= 3 && fold_count <= n && T_reference > exp(1), "Invalid TX CV scale/folds")
+    sics_assert(length(c_grid) > 0 && all(is.finite(c_grid) & c_grid > 0), "Invalid TX c grid")
     c_grid <- sort(unique(c_grid), decreasing = TRUE)
     lambda <- c_grid * sqrt(T_reference)/log(log(T_reference))
     folds <- as.integer(ceiling(seq_len(n)/(n/fold_count)))

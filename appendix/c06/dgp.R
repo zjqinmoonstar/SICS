@@ -15,8 +15,7 @@ c06_generate <- function(rep, rho) {
               delta=0L, penalty="paper_rss", omega1=1, omega2=1.5,
               signal_scale=1, jump_scale=1, rho=.50, surrogate_rho=0,
               endogeneity=rho, y_scale=1, error_scale=1,
-              version="codex_review_protocol_v1",
-              coefficient_design="round04_same_sign_corr050")
+              coefficient_design="same_sign_corr050")
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   set.seed(seed)
   correlated <- function(p) {

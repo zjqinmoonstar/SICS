@@ -1,5 +1,5 @@
 *.rds
-!appendix/c10/Q_case19.rds
+!appendix/c10/Q_dense.rds
 *.RData
 *.rda
 .Rhistory

@@ -12,7 +12,7 @@ ans<-tryCatch({
   fits<-list(A=fit);detail<-list(A=est)
   if(method=='A_BP'){fits$SICS_BP<-bp_fit(d,est$path$selected);detail$SICS_BP<-fits$SICS_BP}
  } else if(method=='TX'){
-  wanted<-c('codex_assert','new_tx_ols','new_tx_segments','new_tx_ic','new_tx_gfrs','new_tx_design','new_tx_bea','new_tx_agl','new_tx_alasso','new_tx_lasso_polish','new_tx_alasso_cv')
+  wanted<-c('sics_assert','new_tx_ols','new_tx_segments','new_tx_ic','new_tx_gfrs','new_tx_design','new_tx_bea','new_tx_agl','new_tx_alasso','new_tx_lasso_polish','new_tx_alasso_cv')
   code<-parse('tx_source.R');for(x in code)if(is.call(x)&&as.character(x[[1]])%in%c('<-','=')&&as.character(x[[2]])%in%wanted)eval(x)
   stopifnot(all(vapply(wanted,exists,logical(1))))
   txt<-paste(deparse(new_tx_agl,width.cutoff=500L),collapse='\n');stopifnot(grepl('maxit = 1000000L',txt,fixed=TRUE));new_tx_agl<-eval(parse(text=gsub('maxit = 1000000L','maxit = 10000000L',txt,fixed=TRUE)))

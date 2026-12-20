@@ -7,8 +7,8 @@ select_joint<-function(y,X,full_screen){
  ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-seq(2.5,13,1.5)
 
 
- legacy_sizes<-c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
- legal<-vapply(ahs,function(a)all(2L*floor(a*legacy_sizes^.2)>full_screen$d+1L & 2*floor(a*legacy_sizes^.2)<=legacy_sizes) && all(2L*floor(a*sizes^.2)>ds+1L),logical(1))
+ required_sizes<-c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
+ legal<-vapply(ahs,function(a)all(2L*floor(a*required_sizes^.2)>full_screen$d+1L & 2*floor(a*required_sizes^.2)<=required_sizes) && all(2L*floor(a*sizes^.2)>ds+1L),logical(1))
  ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')
  hg<-expand.grid(ah=ahs,Ch=Chs);grid<-expand.grid(hindex=seq_len(nrow(hg)),a1=a1s);grid$ah<-hg$ah[grid$hindex];grid$Ch<-hg$Ch[grid$hindex]
  L<-matrix(Inf,nrow(grid),length(outer));Q<-matrix(NA_integer_,nrow(grid),length(outer));errors<-matrix('',nrow(grid),length(outer))

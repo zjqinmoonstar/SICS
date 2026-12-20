@@ -9,16 +9,18 @@ Run the examples at the repository root. Use a separate writable output director
 | Table 1 | Rscript simulation/table1/run.R 1 outputs/t1 1,2,3 --save-fits |
 | Table 2 | Rscript simulation/table2/run.R 1 1 TX_DIRECTORY outputs/t2 |
 | Table 3 | Rscript simulation/table3/run.R 31 outputs/t3 1,2 |
-| Tables 4 and 5, Appendix B | python empirical/run_tables45.py --help |
+| Tables 4 and 5, Appendix B | `python empirical/run_tables45.py empirical/FRED-MD_2025m09.csv outputs/tables45` |
 | Figures 1, 2 | Rscript figures/figure1/run.R outputs/f1 and the corresponding figure2 driver |
 | Figure 3 | Compile the TikZ source in figures/figure3 |
 | Figure 4 | Rscript figures/figure4/run.R outputs/f4 then Rscript figures/figure4/render_panels.R outputs/f4 |
 | Figure 5 | Rscript figures/figure5/render.R TABLE2_CSV outputs/f5 |
-| Figure 6 | python figures/figure6/plot_raw_cpi.py --help |
+| Figure 6 | `python figures/figure6/plot_raw_cpi.py --source empirical/FRED-MD_2025m09.csv --out outputs/f6` |
 
 Table 1 uses cells 1–27 and Table 3 uses 31–57. Omit the comma-separated replication list for 200 fits per cell. Use the aggregate.R file in each of simulation/table2 and simulation/table3 to pool complete output. Table 1 distinguishes selected-coordinate RMSE and the full-vector measure. Keep both when comparing specifications. Use forecast origins for the period columns of Table 4.
 
-Supply the official September 2025 FRED-MD vintage for the empirical analysis. For Table 2 supply the Tu and Xie sources eBIC.R, gBIC.R, cluster_point.R, epison_screening.R, agl.R and BA.R together in TX_DIRECTORY. The fixed Q matrix in appendix/c10 and the group mapping under empirical are model inputs.
+The repository includes the official September 2025 FRED-MD vintage in `empirical/FRED-MD_2025m09.csv`. The Tables 4 and 5 command verifies the raw file and runs `empirical/prepare_panel.py` to generate `outputs/tables45/calendar.csv` before fitting the models. Figure 6 uses the same raw file.
+
+For Table 2 supply the Tu and Xie sources eBIC.R, gBIC.R, cluster_point.R, epison_screening.R, agl.R and BA.R together in TX_DIRECTORY. The fixed Q matrix in appendix/c10 and the group mapping under empirical are model inputs.
 
 ## Supplemental experiments
 

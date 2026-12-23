@@ -1,91 +1,94 @@
-
-
-argv <- commandArgs(TRUE)
-filearg <- grep('^--file=',commandArgs(FALSE),value=TRUE)
-root <- dirname(normalizePath(sub('^--file=','',filearg[1]),winslash='/',mustWork=TRUE))
-source(file.path(root,'R','scheme_A.R'),keep.source=FALSE)
-opts <- list(); i<-1L
-while(i<=length(argv)) {
-  key<-argv[i]
-  if(key=='--save-fits'){opts$save_fits<-TRUE;i<-i+1L;next}
-  if(!key%in%c('--config','--input','--table1-ids','--out')||i==length(argv))stop('Usage: Rscript main.R (--config CONFIG.json | --input DATA.rds | --table1-ids 1,2) --out NEW_DIRECTORY [--save-fits]')
-  opts[[sub('^--','',key)]]<-argv[i+1L];i<-i+2L
+source("R/designs.R")
+source("R/scheme_A.R")
+source("R/refine.R")
+source("R/comparisons.R")
+source("R/TX.R")
+source("appendix/c11/methods.R")
+source("appendix/c11/dp.R")
+design<-function(table,g){
+ if(table%in%c(1,12)){
+  row<-list(T=400L+100L*((g-1L)%/%9L),jp=2L+(g-1L)%/%3L%%3L,dgp=1L+(g-1L)%%3L)
+  return(sics_generate(scheme_A_table1_config(row)))
+ }
+ if(table==2)return(table2_data(table2_design(g)))
+ if(table==3)return(data_study(g+30L))
+ if(table==13)return(c06_generate(c(0,.3,.6,.9)[g]))
+ if(table==14)return(m14_generate(c(500L,600L)[g]))
+ if(table==15)return(sics_generate(sics_config(T=500L,pz=30L,pw=30L,rF=6L,y_scale=c(.6,.8,1)[g]),odd=-.5))
+ if(table==16)return(m13_generate(m13_config()$scenarios[g]))
+ if(table==17)return(generate16(jsonlite::fromJSON("appendix/c10/designs.json",simplifyVector=FALSE)[[g]]))
+ if(table==18)return(design18())
+ if(table==19)return(draw(c(1,1.25,1.5,2,3)[g]))
+ if(table%in%c(20,22,23))return(design_s())
+ if(table==21)return(design_v())
+ if(table==24)return(design24()[[g]])
+ stop("table")
 }
-stopifnot(sum(c(!is.null(opts$config),!is.null(opts$input),!is.null(opts[['table1-ids']])))==1L,
-          !is.null(opts$out),nzchar(opts$out),!dir.exists(opts$out),!file.exists(opts$out))
-if(!is.null(opts$config)) {
-  config_path<-normalizePath(opts$config,winslash='/',mustWork=TRUE)
-  spec<-jsonlite::fromJSON(config_path,simplifyVector=FALSE)
-  experiments<-spec$experiments
-  stopifnot(is.list(experiments),length(experiments)>0L)
-  config_base<-dirname(config_path)
-} else if(!is.null(opts$input)) {
-  experiments<-list(list(label='input',input_rds=normalizePath(opts$input,winslash='/',mustWork=TRUE)))
-  config_base<-getwd()
-} else {
-  ids<-as.integer(strsplit(opts[['table1-ids']],',',fixed=TRUE)[[1]])
-  jobs<-scheme_A_table1_jobs();stopifnot(length(ids)>0L,!anyNA(ids),!anyDuplicated(ids),all(ids%in%jobs$id))
-  experiments<-lapply(ids,function(id){j<-jobs[jobs$id==id,];list(label=sprintf('T%d_jp%d_DGP%d',j$T,j$jp,j$dgp),
-    dgp=scheme_A_table1_config(j),seeds=j$seed,table1_positive_half=TRUE,table1_job=as.list(j))})
-  config_base<-getwd()
+nonbreak<-function(d,b){
+ f<-list(breaks=integer(),beta=matrix(b,nrow(d$X),ncol(d$X),byrow=TRUE))
+ criteria(d,f)[c("SCR","RMSE","FDP","MSE")]
 }
-
-stopifnot(all(vapply(experiments,function(e)is.character(e$label)&&length(e$label)==1L&&nzchar(e$label),logical(1))))
-for(e in experiments) {
-  stopifnot(xor(!is.null(e$input_rds),!is.null(e$dgp)))
-  if(!is.null(e$dgp)) {
-    seeds<-as.numeric(unlist(e$seeds));stopifnot(length(seeds)>0L,all(is.finite(seeds)),
-      all(seeds==as.integer(seeds)),!anyDuplicated(seeds))
+simulate_one<-function(table,g){
+ d<-design(table,g)
+ if(table%in%c(1,12))return(list(A=measure_A(d)))
+ if(table==2){
+  f<-fit_A(d,estimate=FALSE)
+  b<-tx2(d)
+  return(list(A=criteria(d,f)["PCE"],TX=c(PCE=100*(length(b)==length(d$breaks)))))
+ }
+ if(table==3){
+  f<-ic2.fit(d$y,d$X,rank30(d$y,d$X),integer())
+  return(list(A=nonbreak(d,f$beta[1,]),MS=nonbreak(d,ms_fit(d$y,d$X)$beta)))
+ }
+ if(table==22)return(list(Ratio=criteria(d,fit_A(d,rule=1L,estimate=FALSE))['PCE']/100,All=criteria(d,fit_A(d,rule=2L,estimate=FALSE))['PCE']/100))
+ f<-fit_A(d,table,estimate=!table%in%c(16,20,23))
+ a<-criteria(d,f)
+ if(table==14)return(list(A=a,Refined=criteria(d,refine(d,f))))
+ if(table==15)return(list(Original=a,Normalized=criteria(d,fit_A(d,"15n"))))
+ if(table==16)return(list(A=a[c("PCE","HD")]))
+ if(table==18)return(compare18(d,f))
+ if(table==19)return(list(A=a[c('SCR','FDP','MSE')],SLasso=nonbreak(d,slasso(d))[c('SCR','FDP','MSE')]))
+ if(table==20)return(list(SICS=a["PCE"]/100,All=criteria(d,fit_A(d,"20a",seq_len(ncol(d$X)),estimate=FALSE))["PCE"]/100))
+ if(table==21){
+  j<-f$screen;p<-c(1L,f$breaks,length(d$y)+1L)
+  for(i in seq_len(length(p)-1L)){
+   v<-p[i]:(p[i+1]-1L)
+   f$beta[v,]<-0
+   f$beta[v,j]<-rep(new_ols(d$y[v],d$X[v,j,drop=FALSE])$beta,each=length(v))
   }
+  a['PCE']<-a['PCE']/100
+  b<-criteria(d,f);b['PCE']<-b['PCE']/100
+  return(list(IC2=a[c('PCE','HD','MSE')],OLS=b[c('PCE','HD','MSE')]))
+ }
+ if(table==23)return(list(SICS=a[c('PCE','HD')]/c(100,1),Oracle=criteria(d,fit_A(d,23,d$support,estimate=FALSE))[c('PCE','HD')]/c(100,1)))
+ if(table==24){
+  a['PCE']<-a['PCE']/100
+  return(list(A=if(g==1)a[c('MSE','Zero')]else a[c('PCE','HD','MSE')]))
+ }
+ list(A=a[c('CR','PCE','HD','RMSE')])
 }
-
-
-labels<-vapply(experiments,`[[`,character(1),'label')
-for(label in unique(labels)) {
-  group<-experiments[labels==label]
-  signatures<-vapply(group,function(e)digest::digest(list(e$dgp,e$table1_positive_half),algo='sha256'),character(1))
-  stopifnot(length(unique(signatures))==1L)
+simulate_table<-function(table=1L,cell=1L,R=200L){
+ if(table%in%6:11)return(aux_table(table,cell,R))
+ nc<-c(27,30,27,rep(0,8),27,4,2,3,7,14,1,5,1,1,1,1,3)
+ stopifnot(table%in%c(1:3,12:24),R>0)
+ if(table!=3)load_search()
+ groups<-if(cell==0)seq_len(nc[table])else cell
+ stopifnot(all(groups%in%seq_len(nc[table])))
+ do.call(rbind,lapply(groups,function(g){
+  reps<-lapply(seq_len(R),function(i)simulate_one(table,g))
+  do.call(rbind,lapply(names(reps[[1L]]),function(m){
+   ans<-summarize(lapply(reps,'[[',m))
+   data.frame(table=table,cell=g,method=m,ans)
+  }))
+ }))
 }
-out<-opts$out;stopifnot(dir.create(out,recursive=TRUE));dir.create(file.path(out,'records'))
-if(isTRUE(opts$save_fits))dir.create(file.path(out,'fits'))
-jsonlite::write_json(list(experiments=experiments,R=R.version.string,session=capture.output(sessionInfo())),
-  file.path(out,'RUN_CONFIG.json'),pretty=TRUE,auto_unbox=TRUE,digits=17)
-records<-list();run_id<-0L
-for(e in experiments) {
-  seeds<-if(!is.null(e$dgp))as.numeric(unlist(e$seeds))else NA_real_
-  for(seed in seeds) {
-    run_id<-run_id+1L
-
-    rm(list=ls(score_cache,all.names=TRUE),envir=score_cache)
-    ans<-tryCatch({
-      if(!is.null(e$dgp)) {
-        dgp<-lapply(e$dgp,function(x)if(is.list(x))unlist(x)else x)
-
-        if('breaks'%in%names(e$dgp))dgp$breaks<-as.integer(unlist(e$dgp$breaks))
-        cfg<-do.call(sics_config,dgp)
-        dat<-scheme_A_generate(cfg,seed,isTRUE(e$table1_positive_half))
-      } else {
-        path<-e$input_rds
-        if(!grepl('^([A-Za-z]:|/|\\\\)',path))path<-file.path(config_base,path)
-        dat<-readRDS(path)
-      }
-      if(!is.null(e$expected_input_sha))stopifnot(identical(digest::digest(list(dat$y,dat$X,dat$truth),algo='sha256'),e$expected_input_sha))
-      scheme_A_run(dat)
-    },error=function(err)list(ok=FALSE,phase='input/generation',error=conditionMessage(err),criteria=list(PCE=FALSE)))
-    if(isTRUE(ans$ok)&&isTRUE(opts$save_fits))saveRDS(list(data=dat,result=ans$result,criteria=ans$criteria),file.path(out,'fits',sprintf('run_%05d.rds',run_id)))
-    ans$result<-NULL;ans$run_id<-run_id;ans$label<-e$label;ans$seed<-seed
-    if(!is.null(e$table1_job))ans$table1_job<-e$table1_job
-    records[[run_id]]<-ans
-    jsonlite::write_json(scheme_A_json_safe(ans),file.path(out,'records',sprintf('run_%05d.json',run_id)),pretty=TRUE,auto_unbox=TRUE,digits=17,na='null')
-    cat('run',run_id,e$label,if(isTRUE(ans$ok))'OK'else paste('FAILED',ans$error),'\n')
-  }
+source('R/auxiliary.R')
+if(sys.nframe()==0L){
+ args<-as.integer(commandArgs(TRUE))
+ defaults<-c(1L,1L,200L)
+ defaults[seq_along(args)]<-args
+ if(defaults[1]%in%c(4,5)){
+  status<-system2(Sys.getenv("PYTHON","python"),c("-B","empirical/run_tables45.py"))
+  stopifnot(status==0)
+ }else if(defaults[1]==0L){print(benchmark(defaults[3]))}else print(simulate_table(defaults[1],defaults[2],defaults[3]),row.names=FALSE,max=1e6)
 }
-summaries<-lapply(unique(labels),function(label)scheme_A_summarize(records[vapply(records,function(r)r$label==label,logical(1))]))
-names(summaries)<-unique(labels)
-jsonlite::write_json(scheme_A_json_safe(summaries),file.path(out,'summary.json'),pretty=TRUE,auto_unbox=TRUE,digits=17,na='null')
-jsonlite::write_json(scheme_A_json_safe(records),file.path(out,'per_replication.json'),pretty=TRUE,auto_unbox=TRUE,digits=17,na='null')
-
-rows<-lapply(seq_along(summaries),function(i)c(list(label=names(summaries)[i]),summaries[[i]]))
-write.csv(do.call(rbind,lapply(rows,as.data.frame)),file.path(out,'criteria.csv'),row.names=FALSE,na='NA')
-cat('Saved criteria and denominators:',normalizePath(out,winslash='/'),'\n')
-cat('Failures:',sum(!vapply(records,function(r)isTRUE(r$ok),logical(1))),'of',length(records),'attempts\n')

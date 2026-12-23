@@ -1,0 +1,110 @@
+[
+  {
+    "scenario": "baseline",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "no_break",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "entry_exit",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "sign_control",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "sign_unbalanced",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "irregular",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "heavy_tail",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "tail_df": 6,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "heteroskedastic",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "hetero_weight": 0.4222222222222222,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "dense_cointegration",
+    "T": 600,
+    "rho": 0.4777777777777778,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "weak_coefficients",
+    "T": 600,
+    "weak_scale": 0.7833333333333333,
+    "rho": 0.3888888888888889,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.1111111111111112
+  },
+  {
+    "scenario": "weak_breaks",
+    "T": 600,
+    "jump_scale": 0.7111111111111111,
+    "rho": 0.3888888888888889,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.1111111111111112
+  },
+  {
+    "scenario": "close",
+    "T": 600,
+    "close_gap": 92,
+    "rho": 0.3888888888888889,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1.1111111111111112
+  },
+  {
+    "scenario": "correlated",
+    "T": 600,
+    "crossrho": 0.15,
+    "innovation_scale": [
+      0.7611111111111111,
+      1.238888888888889
+    ],
+    "rho": 0.4777777777777778,
+    "coefficient_multiplier": 1.0222222222222221
+  },
+  {
+    "scenario": "growing",
+    "T": 600,
+    "m": 3,
+    "rho": 0.5,
+    "crossrho": 0.15,
+    "coefficient_multiplier": 1
+  }
+]

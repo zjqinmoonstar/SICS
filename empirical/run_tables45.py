@@ -1,73 +1,32 @@
-import argparse
-from concurrent.futures import ThreadPoolExecutor
-import os
+import os, sys, io, subprocess
+sys.dont_write_bytecode = True
+for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS'):
+    os.environ[name] = '1'
 from pathlib import Path
-import subprocess
-import sys
-
 import pandas as pd
+from panel import prepare, tables
+from scores import scores
+import pcr_rw, ar1, far
+from aglasso.runner import predict
+root = Path(__file__).resolve().parent
+raw = root / 'FRED-MD_2025m09.csv'
 
-ROOT = Path(__file__).resolve().parents[1]
-COLS = ["method", "rolling_origin", "h", "target", "actual", "prediction"]
-
-
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("raw_vintage", type=Path)
-    p.add_argument("output", type=Path)
-    p.add_argument("--rscript", default="Rscript", help="Rscript executable")
-    p.add_argument("--workers", type=int, default=4, help="concurrent independent fit processes")
-    a = p.parse_args()
-    if a.workers < 1:
-        p.error("--workers must be positive")
-    out = a.output.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    panel = out / "calendar.csv"
-    env = {**os.environ, **dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "1")}
-
-    def run(*cmd):
-        subprocess.run([str(x) for x in cmd], check=True, cwd=ROOT, env=env)
-
-    def py(path, *args):
-        run(sys.executable, f"empirical/{path}", *args)
-
-    def r(path, *args):
-        run(a.rscript, "--vanilla", f"empirical/{path}", *args)
-
-    py("prepare_panel.py", a.raw_vintage.resolve(), panel)
-    py("fit_ar1.py", panel, out / "ar1.csv")
-    py("pcr_rw/run.py", panel, out / "pcr_rw.csv", "--workers", a.workers)
-    py("far/run.py", panel, out / "far.csv")
-    files = [out / x for x in ("ar1.csv", "pcr_rw.csv", "far.csv")]
-
-
-    def shards(n):
-        count = min(a.workers, n)
-        return [(n*i//count + 1, n*(i+1)//count) for i in range(count)]
-
-    for method in ("aglasso", "ms_tx", "ours"):
-        tasks = shards(408 if method == "aglasso" else 1224)
-
-        def fit_shard(bounds):
-            lo, hi = bounds
-            if method == "aglasso":
-                folder = out / "aglasso"
-                py("aglasso/runner.py", "--panel", panel, "--groups", ROOT / "empirical/aglasso/groups.csv",
-                   "--start", lo, "--end", hi, "--out", folder)
-                return folder / f"predictions_{lo}.csv"
-            target = out / method / f"predictions_{lo}.csv"
-            ids = ",".join(map(str, range(lo, hi + 1)))
-            r("ms_tx/run.R" if method == "ms_tx" else "ours/eta075/run.R", panel, target, ids)
-            return target
-
-        with ThreadPoolExecutor(max_workers=a.workers) as pool:
-            files.extend(pool.map(fit_shard, tasks))
-    rows = pd.concat([pd.read_csv(x, float_precision="round_trip")[COLS] for x in files], ignore_index=True)
-    rows["method"] = rows["method"].replace({"Adaptive Group LASSO": "AGLASSO"})
-    dest = out / "paired_forecasts.csv"
-    rows.to_csv(dest, index=False)
-    py("score_forecasts.py", dest, out / "tables")
-
-
-if __name__ == "__main__":
-    main()
+def compute(start=1, end=408):
+    panel = prepare(raw).reset_index()
+    panel['raw_month'] = panel.raw_month.dt.strftime('%Y-%m-%d')
+    origins = pd.date_range('1990-01-01', '2023-12-01', freq='MS').strftime('%Y-%m-%d').tolist()[start - 1:end]
+    pcr_rw.initialize(panel)
+    ar = ar1.forecast(panel)
+    frames = [ar[ar.rolling_origin.isin(origins)], pd.DataFrame([row for origin in origins for row in pcr_rw.origin_rows(origin)]), far.far(panel, origins), pd.DataFrame(predict(panel, root / 'aglasso/groups.csv', origins))]
+    for script in ('ms_tx.R', 'ours.R'):
+        r = subprocess.run([os.getenv('RSCRIPT', 'Rscript'), '--vanilla', script, str(start), str(end)], input=panel.to_csv(index=False, lineterminator='\n'), cwd=root, text=True, stdout=subprocess.PIPE, check=True)
+        frames.append(pd.read_csv(io.StringIO(r.stdout)))
+    return pd.concat(frames, ignore_index=True)
+if __name__ == '__main__':
+    if sys.argv[1:] == ['panel']:
+        tables(raw)
+    elif len(sys.argv) > 1:
+        print(compute(*map(int, sys.argv[1:])).to_string(index=False))
+    else:
+        for table in scores(compute()):
+            print(table.to_string())

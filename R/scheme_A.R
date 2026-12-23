@@ -1,17 +1,17 @@
-candidates_new <- c(1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3)
-
-new_ols <- function(y,X) {
- X<-as.matrix(X);n<-length(y);p<-ncol(X)
- if(nrow(X)!=n || n<=p+1L || any(!is.finite(c(y,X))))return(list(ok=FALSE,rss=Inf,reason='sample'))
- yc<-y-mean(y);xc<-sweep(X,2,colMeans(X),'-')
- if(!p)return(list(ok=TRUE,rss=sum(yc^2),beta=numeric(),intercept=mean(y)))
- sc<-sqrt(colSums(xc^2));if(any(sc==0))return(list(ok=FALSE,rss=Inf,reason='rank'))
- z<-sweep(xc,2,sc,'/');q<-qr(z,tol=max(n,p)*.Machine$double.eps,LAPACK=FALSE)
- if(q$rank<p)return(list(ok=FALSE,rss=Inf,reason='rank'))
- b<-drop(qr.coef(q,yc))/sc
- list(ok=TRUE,rss=sum(qr.resid(q,yc)^2),beta=b,intercept=mean(y)-sum(colMeans(X)*b))
+load_search<-function(){
+ if(is.loaded("calc_cv"))return(invisible(NULL))
+ build<-tempfile()
+ dir.create(build)
+ stopifnot(file.copy("R/search.cpp",build))
+ cwd<-setwd(build)
+ on.exit(setwd(cwd))
+ target<-paste0("search",.Platform$dynlib.ext)
+ cmd<-file.path(R.home("bin"),if(.Platform$OS.type=="windows")"R.exe" else "R")
+ lib<-unlist(lapply(c("LAPACK_LIBS","BLAS_LIBS","FLIBS"),function(x)system2(cmd,c("CMD","config",x),stdout=TRUE)))
+ status<-system2(cmd,c("CMD","SHLIB","search.cpp",lib),stdout=TRUE,stderr=TRUE)
+ if(!file.exists(target))stop(paste(status,collapse="\n"))
+ dyn.load(normalizePath(target))
 }
-
 new_sics <- function(y,X,d) {
  X<-as.matrix(X);n<-length(y);p<-ncol(X)
  stopifnot(nrow(X)==n,p<n,d>=1,d<=p,d==as.integer(d),all(is.finite(c(y,X))))
@@ -21,66 +21,7 @@ new_sics <- function(y,X,d) {
  if(min(s$d)<=max(n,p)*.Machine$double.eps*max(s$d))stop('SICS rank failure')
  b<-drop(s$v%*%(crossprod(s$u,yc)/s$d));iv<-rowSums(sweep(s$v,2,s$d,'/')^2)
  gain<-b^2/iv;rss<-sum((yc-z%*%b)^2)
- list(selected=sort(order(-gain,seq_len(p))[seq_len(d)]),cc=1-(rss+gain)/sum(yc^2))
-}
-
-new_segment_rss <- function(y,X,breaks) {
- pts<-c(1L,sort(breaks),length(y)+1L)
- sum(vapply(seq_len(length(pts)-1L),function(i){ix<-seq.int(pts[i],pts[i+1L]-1L);new_ols(y[ix],X[ix,,drop=FALSE])$rss},numeric(1)))
-}
-
-new_delete <- function(initial,objective) {
- kept<-sort(initial);val<-objective(kept);if(!is.finite(val))stop('Initial IC infeasible')
- path<-list(list(kept=kept,ic=val))
- while(length(kept)) {
-  v<-vapply(seq_along(kept),function(j)objective(kept[-j]),numeric(1));j<-which.min(v)
-  if(!is.finite(v[j]) || v[j]>val)break
-  kept<-kept[-j];val<-v[j];path[[length(path)+1L]]<-list(kept=kept,ic=val)
- }
- list(kept=kept,path=path)
-}
-
-lrs_select_scores <- function(centers, scores, h, M) {
-  stopifnot(length(centers)==length(scores), length(h)==1L, h>=1L,
-            h==as.integer(h), M>=1L, M==as.integer(M),
-            !anyDuplicated(centers), all(is.finite(scores)))
-  o<-order(centers); centers<-as.integer(centers[o]);scores<-scores[o]
-  chosen<-integer(); available<-rep(TRUE,length(centers))
-  for(k in seq_len(M)) {
-    ix<-which(available)
-    if(!length(ix))return(list(ok=FALSE,reason='budget_exhausted',order=chosen,
-                               requested=M,achieved=length(chosen)))
-
-    j<-ix[which.max(scores[ix])]; b<-centers[j]; chosen<-c(chosen,b)
-    available[abs(centers-b)<h]<-FALSE
-  }
-  list(ok=TRUE,breaks=sort(chosen),order=chosen,requested=M,achieved=M)
-}
-
-lrs_candidates <- function(y,X,h,M) {
-  X<-as.matrix(X); n<-length(y); p<-ncol(X)
-  stopifnot(nrow(X)==n,all(is.finite(y)),all(is.finite(X)),
-            h>=1L,h==as.integer(h),M>=1L,M==as.integer(M))
-  if(2*h>n || 2*h<=p+1L)return(list(ok=FALSE,reason='local_sample_size'))
-  centers<-seq.int(h+1L,n+1L-h);scores<-numeric(length(centers))
-  for(j in seq_along(centers)) {
-    b<-centers[j]; ix<-seq.int(b-h,b+h-1L)
-    z<-cbind(1,X[ix,,drop=FALSE]); norms<-sqrt(colSums(z^2))
-    if(any(norms==0))return(list(ok=FALSE,reason='local_rank',center=b))
-
-    z<-sweep(z,2,norms,'/'); tol<-max(dim(z))*.Machine$double.eps
-    q<-qr(z,tol=tol,LAPACK=FALSE)
-    if(q$rank<ncol(z))return(list(ok=FALSE,reason='local_rank',center=b))
-    scores[j]<-sum(qr.resid(q,y[ix])^2)
-  }
-  ans<-lrs_select_scores(centers,scores,h,M)
-  ans$centers<-centers;ans$scores<-scores;ans
-}
-
-acc_predict <- function(fit,X,train_times,validation_times) {
- boundaries<-if(length(fit$breaks))vapply(fit$breaks,function(b)mean(train_times[c(b-1L,b)]),numeric(1)) else numeric()
- regime<-findInterval(validation_times,boundaries)+1L
- vapply(seq_along(validation_times),function(i){r<-fit$regimes[[regime[i]]];r$fit$intercept+sum(X[i,r$selected]*r$fit$beta)},numeric(1))
+ list(selected=order(-gain,seq_len(p)),cc=1-(rss+gain)/sum(yc^2))
 }
 
 fold30<-function(n,w){
@@ -88,373 +29,170 @@ fold30<-function(n,w){
  lapply(0:4,function(k){v<-which(id==k);list(train=setdiff(seq_len(n),v),validation=v)})
 }
 
-screen30<-function(y,X){
- n<-length(y);p<-ncol(X);ds<-seq.int(ceiling(2.5*log(n)),floor(5*log(n)));stopifnot(min(ds)>=1,max(ds)<p,min(ds)<=max(ds))
- ss<-lapply(c(1L,5L,10L),function(w){a<-which(((seq_len(n)-1L)%/%w)%%2L==0L);b<-setdiff(seq_len(n),a);sets<-lapply(ds,function(d)list(A=new_sics(y[a],X[a,,drop=FALSE],d)$selected,B=new_sics(y[b],X[b,,drop=FALSE],d)$selected));v<-vapply(seq_along(ds),function(j){d<-ds[j];(length(intersect(sets[[j]]$A,sets[[j]]$B))-d*d/p)/(d-d*d/p)},numeric(1));list(width=w,A=a,B=b,sets=sets,scores=v)})
- scores<-rowMeans(do.call(cbind,lapply(ss,`[[`,'scores')));j<-order(-scores,ds)[1L]
- list(d=ds[j],candidates=ds,scores=scores,selected=j,details=ss)
+rank30<-function(y,X){
+ n<-length(y);p<-ncol(X);ds<-seq.int(ceiling(2.5*log(n)),floor(5*log(n)))
+ stopifnot(max(ds)<p)
+ orderat<-function(i)new_sics(y[i],X[i,,drop=FALSE],p)$selected
+ scores<-sapply(c(1L,5L,10L),function(w){
+  a<-which(((seq_len(n)-1L)%/%w)%%2L==0L);b<-setdiff(seq_len(n),a)
+  x<-orderat(a);v<-orderat(b)
+  common<-cumsum(tabulate(pmax(match(seq_len(p),x),match(seq_len(p),v)),p))[ds]
+  (common-ds*ds/p)/(ds-ds*ds/p)
+ })
+ d<-ds[order(-rowMeans(scores),ds)[1L]]
+ sort(orderat(seq_len(n))[seq_len(d)])
 }
-
-pick30<-function(L,M,stage,pooled=L){
- good<-which(rowSums(is.finite(L)&L>=0)==ncol(L));if(!length(good))stop('NO_VALID_CV_CANDIDATE')
- if(stage==2L){s<-rowMeans(L);j<-good[order(s[good],M[good],good)[1L]]}else{
-  s<-rep(Inf,nrow(L));for(jj in good){v<-L[jj,];m<-max(v);s[jj]<-if(m==0)0 else m*sqrt(mean((v/m)^2))}
-  j<-good[order(s[good],rowMeans(pooled)[good],good)[1L]]
- };list(selected=j,eligible=good,scores=s)
+screen_job<-function(da,sup=NULL){
+ y<-da$y;X<-da$X;n<-length(y)
+ fs<-c(fold30(n,5L),fold30(n,10L),list(list(train=seq_len(n))))
+ cols<-lapply(fs,function(f)if(is.null(sup))rank30(y[f$train],X[f$train,,drop=FALSE])else sup)
+ list(cols=cols)
 }
+gridset<-function(t,ds,n,lens,grids){
+ A<-sort(unique(unlist(lapply(grids,"[[","A"))));C<-sort(unique(unlist(lapply(grids,"[[","C"))))
+ B<-sort(unique(unlist(lapply(grids,"[[","B"))));E<-sort(unique(unlist(lapply(grids,"[[","E"))))
+ h<-floor(outer(A,lens^.2,'*'))
+ ok<-if(t=="20a")2*h else h
+ A<-A[rowSums(sweep(ok,2,ds+1,">") & sweep(2*h,2,lens,"<="))==length(ds)]
+ if(!length(A))stop('illegal grid')
 
-segment_fit32<-function(y,X,selected,a2){
- pen<-a2*sqrt(length(y))
- vs<-new_delete(selected,function(g)new_ols(y,X[,g,drop=FALSE])$rss+length(g)*pen)
- fit<-new_ols(y,X[,vs$kept,drop=FALSE]);if(!isTRUE(fit$ok))stop('IC2_OLS_FAILED')
- list(selected=vs$kept,fit=fit,path=vs$path,penalty=pen)
+  ii<-lapply(grids,function(g){
+    x<-which(A%in%g$A)
+    if(!length(x))return(integer())
+    x<-as.vector(outer(x,(which(C%in%g$C)-1L)*length(A),'+'))
+    x<-as.vector(outer(x,(which(B%in%g$B)-1L)*length(A)*length(C),'+'))
+    as.integer(outer(x,(which(E%in%g$E)-1L)*length(A)*length(C)*length(B),'+'))
+  })
+  ix<-as.integer(unlist(ii));actual<-sort(unique(ix))
+  aa<-actual-1L;gg<-aa%/%length(A);bb<-gg%/%length(C)
+  grid<-data.frame(ah=A[1L+aa%%length(A)],Ch=C[1L+gg%%length(C)],a1=B[1L+bb%%length(B)],eta=E[1L+bb%/%length(B)])
+  val<-list(A=A,C=C,B=B,E=E,actual=actual,shape=as.integer(c(length(A),length(C),length(B),length(E))),grid=grid,indices=match(ix,actual),ends=as.integer(cumsum(lengths(ii))))
+ val
 }
-
-predict32<-function(r,X)as.numeric(r$fit$intercept+X[,r$selected,drop=FALSE]%*%r$fit$beta)
-
-final32<-function(y,X,z){
- f<-z$prefix;pts<-c(1L,f$breaks,length(y)+1L)
- f$regimes<-lapply(seq_len(length(pts)-1L),function(s){ids<-seq.int(pts[s],pts[s+1L]-1L);segment_fit32(y[ids],X[ids,,drop=FALSE],f$screen,z$stage3$a2[s])})
- f$actual$ni<-diff(pts);f$actual$omega2<-vapply(f$regimes,`[[`,numeric(1),'penalty');f
-}
-
-reference_cv<-function(y,X,prefix){
- candidates<-candidates_new;pts<-c(1L,prefix$breaks,length(y)+1L);K<-length(pts)-1L
- details<-vector('list',K);chosen<-numeric(K)
- for(s in seq_len(K)){
-  ids<-seq.int(pts[s],pts[s+1L]-1L);fs<-fold30(length(ids),1L)
-  SSE<-matrix(Inf,length(candidates),5);counts<-vapply(fs,function(f)length(f$validation),integer(1));errors<-matrix('',length(candidates),5)
-  if(any(counts<=0))stop('EMPTY_FIXED_REGIME_VALIDATION')
-  for(k in 1:5)for(j in seq_along(candidates))tryCatch({
-   tr<-ids[fs[[k]]$train];va<-ids[fs[[k]]$validation]
-   r<-segment_fit32(y[tr],X[tr,,drop=FALSE],prefix$screen,candidates[j])
-   sq<-(y[va]-predict32(r,X[va,,drop=FALSE]))^2
-   if(any(!is.finite(sq))||!is.finite(sum(sq)))stop('INVALID_IC2_VALIDATION')
-   SSE[j,k]<-sum(sq)
-  },error=function(e){errors[j,k]<<-conditionMessage(e)})
-  L<-sweep(SSE,2,counts,'/');choice<-pick30(L,rep(1L,length(candidates)),3L,L)
-  chosen[s]<-candidates[choice$selected]
-  details[[s]]<-list(ids=ids,folds=fs,sse=SSE,counts=counts,loss=L,choice=choice,errors=errors)
+runpath<-function(da,cols,tab,grids,rule=0L){
+ n<-length(da$y);fs<-c(fold30(n,5L),fold30(n,10L),list(list(train=seq_len(n),validation=integer())))
+ lens<-vapply(fs,function(f)length(f$train),integer(1));ds<-lengths(cols)
+ v<-gridset(tab,ds,n,lens,grids)
+ scale<-if(tab=='15n')var(da$y)else 1
+ ng<-nrow(v$grid);N<-length(grids)
+ fold<-function(f,idx=integer(0)){
+   k<-if(f==11)as.integer(floor(.5*log(n)^1.5))else min(10L,as.integer(floor(log(lens[f])^1.5)))
+   ff<-fs[[f]]
+   h<-as.integer(floor(v$A*lens[f]^.2))
+   .C("calc_cv",as.double(da$y),as.double(da$X[,cols[[f]],drop=FALSE]),n,as.integer(ds[f]),as.integer(ff$train),as.integer(lens[f]),as.integer(ff$validation),length(ff$validation),h,as.integer(round(v$C*10)),as.double(v$B),as.double(v$E),as.integer(c(v$shape,k,rule)),as.double(scale),as.integer(idx),length(idx),v$actual,as.integer(ng),loss=double(ng),Q=integer(ng),bp=integer(14L*length(idx)))
  }
- list(candidates=candidates,a2=chosen,breaks=prefix$breaks,screen=prefix$screen,details=details,
-      criterion='For each fixed full-sample regime separately: minimum RMS of five within-regime heldout MSE, exact ties mean MSE then ascending a2 index; conditional CV, not full-pipeline out-of-fold risk.')
+ L<-matrix(0,ng,10L);Q<-matrix(0L,ng,10L)
+ for(f in 1:10){u<-fold(f);L[,f]<-u$loss;Q[,f]<-u$Q}
+ sel<-.C('select_cv',as.double(L),as.integer(Q),v$shape,v$indices,v$ends,N,v$actual,as.integer(ng),ids=integer(N),min=double(N),avg=double(N),meanq=double(N),NAOK=TRUE)
+ if(any(sel$ids==0L))stop("CV")
+ b<-matrix(fold(11L,sel$ids)$bp,ncol=14L,byrow=TRUE)
+ invalid<-sel$ids==0L|b[,1]<0L
+ b[invalid,1]<--1L
+ if(any(invalid))stop("CV")
+ g<-v$grid[pmax(1L,sel$ids),,drop=FALSE]
+ list(breaks=as.integer(b[1,4L+seq_len(b[1,1])]),q=b[1,2],h=b[1,4],screen=cols[[11L]],params=g)
 }
+ic2.path<-function(y,x,grid,norm=FALSE){
+ n<-length(y);p<-ncol(x)
 
-library(jsonlite)
-score_cache<-new.env(parent=emptyenv())
-select_ch<-function(centers,scores,h,Ch,n){
-
- ct<-10L*centers;radius<-as.integer(round(10*Ch))*h
- available<-rep(TRUE,length(centers))
- for(b in c(1L,n))available[ct>=10L*b-radius & ct<10L*b+radius]<-FALSE
- chosen<-integer()
- for(k in 1:10){ix<-which(available);if(!length(ix))break;j<-ix[which.max(scores[ix])];b<-centers[j];chosen<-c(chosen,b);available[ct>=10L*b-radius & ct<10L*b+radius]<-FALSE}
- chosen
-}
-make_path<-function(y,X,d,ah,Ch){
- n<-length(y);h<-as.integer(floor(ah*n^.2));if(h<=d+1L||2L*h>n)stop('ILLEGAL_H')
- key<-digest::digest(list(y,X,d,h),algo='xxhash64')
- if(exists(key,envir=score_cache,inherits=FALSE))v<-get(key,envir=score_cache)else{
-  selected<-new_sics(y,X,d)$selected;z<-X[,selected,drop=FALSE];scan<-lrs_candidates(y,z,h,1L)
-  if(is.null(scan$centers)||is.null(scan$scores))stop('LOCAL_RSS_FAILED')
-  v<-list(selected=selected,centers=scan$centers,scores=scan$scores);assign(key,v,envir=score_cache)
+ pen<-grid*sqrt(n)*if(norm)var(y) else 1
+ meanx<-colMeans(x);meany<-mean(y)
+ xc<-sweep(x,2,meanx);s<-sqrt(colSums(xc^2))
+ z<-sweep(xc,2,s,"/");zy<-crossprod(z,y-meany);gram<-crossprod(z)
+ keep<-seq_len(p);coef<-matrix(0,p+1L,length(grid));remain<-seq_along(grid)
+ while(length(remain)){
+  if(length(keep)>=n){
+   rss<-vapply(seq_along(keep),function(j)sum(lm.fit(cbind(1,x[,keep[-j],drop=FALSE]),y)$residuals^2),numeric(1))
+   keep<-keep[-which.min(rss)]
+   next
+  }
+  if(!length(keep)){coef[1,remain]<-meany;break}
+  iv<-chol2inv(chol(gram[keep,keep,drop=FALSE]))
+  b<-drop(iv%*%zy[keep]);gain<-b*b/diag(iv);j<-which.min(gain)
+  done<-remain[pen[remain]<gain[j]]
+  if(length(done)){
+   v<-b/s[keep]
+   coef[1,done]<-meany-sum(meanx[keep]*v)
+   coef[keep+1L,done]<-v
+   remain<-setdiff(remain,done)
+  }
+  keep<-keep[-j]
  }
- ord<-select_ch(v$centers,v$scores,h,Ch,n);if(!length(ord))stop('NO_SCAN_POINT')
- list(order=ord,selected=v$selected,h=h,Ch=Ch)
+ coef
 }
-path_rss<-function(y,X,path){
- z<-X[,path$selected,drop=FALSE]
- vapply(0:length(path$order),function(q)new_segment_rss(y,z,if(q)sort(path$order[seq_len(q)])else integer()),numeric(1))
+ic2.regime<-function(y,x,norm=FALSE,grid=(35:46)/20){
+ n<-length(y);fold<-(seq_len(n)-1L)%%5L
+ loss<-vapply(0:4,function(k){
+  tr<-fold!=k
+  fit<-ic2.path(y[tr],x[tr,,drop=FALSE],grid,norm)
+  colMeans((y[!tr]-cbind(1,x[!tr,,drop=FALSE])%*%fit)^2)
+ },numeric(length(grid)))
+ a<-grid[order(rowMeans(loss^2),rowMeans(loss),grid)[1L]]
+ list(a2=a,coef=drop(ic2.path(y,x,a,norm)))
 }
-ratio_count <- function(rss, rho, tuning=FALSE) {
-  dd <- -diff(rss)
-  stopifnot(all(is.finite(dd)), all(dd >= -1e-6))
-  r <- if (length(dd) >= 2L) (dd[-1L]+rho)/(dd[-length(dd)]+rho) else numeric()
-  low <- which(r <= .5)
-  q <- if (length(low)) max(low) else if (tuning) 0L else length(dd)
-  list(q=q, ratios=r, fallback=!length(low))
-}
-
-select_joint<-function(y,X,full_screen,nested_sizes=TRUE){
- n<-length(y);outer<-c(fold30(n,5L),fold30(n,10L))
-
- screens<-lapply(outer,function(f)screen30(y[f$train],X[f$train,,drop=FALSE]))
- ds<-vapply(screens,function(s)s$d,integer(1));sizes<-vapply(outer,function(f)length(f$train),integer(1))
- ahs<-seq(5,12,.5);Chs<-seq(1.5,2,.1);a1s<-seq(2.5,13,1.5)
-
- required_sizes<-if(!nested_sizes)n else c(n,sizes,unlist(lapply(outer,function(f)vapply(fold30(length(f$train),5L),function(g)length(g$train),integer(1)))))
- legal<-vapply(ahs,function(a)all(floor(a*required_sizes^.2)>full_screen$d+1L & 2*floor(a*required_sizes^.2)<=required_sizes) && all(floor(a*sizes^.2)>ds+1L),logical(1))
- ahs<-ahs[legal];if(!length(ahs))stop('NO_COMMON_LEGAL_JOINT_GRID')
- hg<-expand.grid(ah=ahs,Ch=Chs);grid<-expand.grid(hindex=seq_len(nrow(hg)),a1=a1s);grid$ah<-hg$ah[grid$hindex];grid$Ch<-hg$Ch[grid$hindex]
- L<-matrix(Inf,nrow(grid),length(outer));Q<-matrix(NA_integer_,nrow(grid),length(outer));errors<-matrix('',nrow(grid),length(outer))
- for(k in seq_along(outer)){
-  f<-outer[[k]];stopifnot(!length(intersect(f$train,f$validation)),identical(sort(c(f$train,f$validation)),seq_len(n)))
-  yy<-y[f$train];xx<-X[f$train,,drop=FALSE]
-  for(hj in seq_len(nrow(hg))){
-   pp<-tryCatch(make_path(yy,xx,ds[k],hg$ah[hj],hg$Ch[hj]),error=function(e)e)
-   ids<-which(grid$hindex==hj)
-   if(inherits(pp,'error')){errors[ids,k]<-conditionMessage(pp);next}
-   rss<-path_rss(yy,xx,pp);z<-xx[,pp$selected,drop=FALSE];memo<-new.env(parent=emptyenv())
-   rr<-function(bp){key<-paste0('bp:',paste(sort(bp),collapse=','));if(!exists(key,memo,inherits=FALSE))assign(key,new_segment_rss(yy,z,bp),memo);get(key,memo)}
-   for(j in ids)tryCatch({
-    rho<-grid$a1[j]*sqrt(length(yy));rc<-ratio_count(rss,rho,tuning=TRUE);bp<-sort(head(pp$order,rc$q));ic<-new_delete(bp,function(b)rr(b)+length(b)*rho)
-    pts<-c(1L,ic$kept,length(yy)+1L);regs<-lapply(seq_len(length(pts)-1L),function(s){ix<-pts[s]:(pts[s+1L]-1L);fit<-new_ols(yy[ix],z[ix,,drop=FALSE]);if(!fit$ok)stop('JOINT_POST_IC1_OLS_FAILED');list(selected=pp$selected,fit=fit)})
-    fit<-list(breaks=ic$kept,regimes=regs);prediction<-acc_predict(fit,X[f$validation,,drop=FALSE],f$train,f$validation);loss<-mean((y[f$validation]-prediction)^2);stopifnot(is.finite(loss))
-    L[j,k]<-loss;Q[j,k]<-length(ic$kept)
-   },error=function(e){errors[j,k]<<-conditionMessage(e)})
-  }
+ic2.fit<-function(y,X,sel,bp,norm=FALSE){
+ pts<-c(1L,sort(bp),length(y)+1L)
+ b<-matrix(0,length(y),ncol(X));a<-v<-numeric(length(y))
+ for(k in seq_len(length(pts)-1L)){
+  i<-seq.int(pts[k],pts[k+1L]-1L)
+  f<-ic2.regime(y[i],X[i,sel,drop=FALSE],norm)
+  b[i,sel]<-rep(f$coef[-1L],each=length(i));a[i]<-f$coef[1L];v[i]<-f$a2
  }
- good<-which(rowSums(is.finite(L))==length(outer));if(!length(good))stop('NO_VALID_JOINT_CANDIDATE')
- scores<-rowMeans(L);best<-good[order(scores[good],grid$ah[good],grid$Ch[good],grid$a1[good])[1]]
- tolerance<-sd(L[best,])/sqrt(ncol(L));eligible<-good[scores[good]<=scores[best]+tolerance];complexity<-rowMeans(Q)
- j<-eligible[order(complexity[eligible],scores[eligible],grid$ah[eligible],grid$Ch[eligible],grid$a1[eligible])[1]]
- list(ah=grid$ah[j],Ch=grid$Ch[j],a1=grid$a1[j],grid=grid,scores=scores,loss=L,fold_q=Q,complexity=complexity,errors=errors,selected=j,min_loss_index=best,tolerance=tolerance,eligible=eligible,outer=outer,training_screens=screens,training_d=ds)
+ list(beta=b,intercept=a,a2=v[pts[-length(pts)]])
 }
-
-fit_A<-function(dat,nested_sizes=TRUE){T<-length(dat$y)
- phase<-'screen30';d<-screen30(dat$y,dat$X);phase<-'joint CV';hc<-select_joint(dat$y,dat$X,d,nested_sizes);ac<-hc;phase<-'ratio'
- p<-make_path(dat$y,dat$X,d$d,hc$ah,hc$Ch);rss<-path_rss(dat$y,dat$X,p);rho<-ac$a1*sqrt(T);rc<-ratio_count(rss,rho);bp<-sort(head(p$order,rc$q))
- bp0<-bp
- phase<-'IC1';z<-dat$X[,p$selected,drop=FALSE];objective<-function(b)new_segment_rss(dat$y,z,b)+length(b)*rho
- ic1<-new_delete(bp0,objective);bp<-ic1$kept
-
- independent<-function(b){pt<-c(1L,sort(b),T+1L);sum(vapply(seq_len(length(pt)-1L),function(k){ix<-pt[k]:(pt[k+1L]-1L);a<-cbind(1,z[ix,,drop=FALSE]);q<-qr(a,tol=1e-10);stopifnot(q$rank==ncol(a));sum(qr.resid(q,dat$y[ix])^2)},numeric(1)))+length(b)*rho}
- current<-sort(bp0);indpath<-list(current)
- while(length(selected)){v<-vapply(seq_along(current),function(j)independent(current[-j]),numeric(1));j<-which.min(v);if(v[j]>independent(current))break;current<-current[-j];indpath[[length(indpath)+1L]]<-current}
- stopifnot(identical(as.integer(current),as.integer(bp)),length(indpath)==length(ic1$path))
- for(k in seq_along(ic1$path))stopifnot(identical(as.integer(indpath[[k]]),as.integer(ic1$path[[k]]$kept)),abs(independent(indpath[[k]])-ic1$path[[k]]$ic)<1e-6+1e-8*abs(ic1$path[[k]]$ic))
- prefix<-list(breaks=bp,screen=p$selected,actual=list())
- phase<-'a2 CV';a2cv<-reference_cv(dat$y,dat$X,prefix);phase<-'IC2';fit<-final32(dat$y,dat$X,list(prefix=prefix,stage3=a2cv))
-
-list(screen=d,hcv=hc,a1cv=ac,a2cv=a2cv,fit=fit,IC1=ic1,before=bp0,path=p,rss=rss,ratio=rc,rho=rho)}
-
-sics_assert <- function(condition, message) {
-  if (!isTRUE(condition)) stop(message, call. = FALSE)
+support.stats<-function(truth,beta){
+ u<-truth!=0;v<-beta!=0;g<-colSums(v)>0;fp<-rowSums(v&!u)
+ c(SSP=100*all(g[colSums(u)>0]),MSS=sum(g),FP=mean(fp),FDP=100*mean(fp/pmax(1,rowSums(v))),ESR=100*mean(rowSums(u!=v)==0),MSE=mean(rowSums((truth-beta)^2)))
 }
-
-sics_config <- function(id = "baseline", T = 400L, pz = 20L, pw = 20L,
-                         rF = 6L, breaks = NULL, scenario = "baseline", ...) {
-  if (is.null(breaks)) breaks <- floor(c(1/3, 2/3) * T) + 1L
-  configuration <- list(id=id, T=as.integer(T), pz=as.integer(pz), pw=as.integer(pw),
-    rF=as.integer(rF), breaks=as.integer(breaks), scenario=scenario,
-    d=min(pz+pw, floor(2*log(T))+1L), h=floor(10*T^0.2),
-    M=ceiling(2*log(T)), Ch=1.25, rank_tol=1e-10, ratio_tol=1e-10,
-    ratio_first=2L, delta=0L, penalty="paper_rss", omega1=1,
-    omega2=1.5, signal_scale=1, jump_scale=1, rho=0, surrogate_rho=0, endogeneity=0,
-    y_scale=1, error_scale=1)
-  modifyList(configuration, list(...))
+fit_A<-function(da,tab=1,sup=NULL,rule=0L,estimate=TRUE){
+ load_search()
+ grids<-list(list(A=seq(7,13,.5),C=c(1.2,1.7),B=seq(2,27,2.5),E=if(rule==2L).71 else (71:80)/100))
+ sc<-screen_job(da,sup)
+ f<-runpath(da,sc$cols,tab,grids,rule)
+ if(estimate)f<-c(f,ic2.fit(da$y,da$X,f$screen,f$breaks,tab=="15n"))
+ f
 }
-
-sics_gaussian_correlated <- function(T, p, rho = 0) {
-  covariance <- rho^abs(outer(seq_len(p),seq_len(p),"-"))
-  matrix(rnorm(T*p),T,p) %*% chol(covariance)
+refine<-function(d,f){
+ f$actual<-list(h=f$h)
+ f$objective_screen<-which(colSums(f$beta!=0)>0)
+ f$breaks<-m14_refine(d$y,d$X,f)$breaks
+ b<-ic2.fit(d$y,d$X,f$screen,f$breaks)
+ f[names(b)]<-b
+ f
 }
-
-sics_generate <- function(configuration, seed) {
-  cfg <- configuration
-  RNGkind(kind="Mersenne-Twister",normal.kind="Inversion",sample.kind="Rejection")
-  set.seed(as.integer(seed))
-  T <- cfg$T; pz <- cfg$pz; pw <- cfg$pw; p <- pz+pw; rF <- cfg$rF
-  sics_assert(pz >= 8 && pw >= 8 && rF > 0 && rF <= pw-2, "Invalid DGP dimensions")
-  points <- c(1L, sort(cfg$breaks), T+1L)
-  sics_assert(all(diff(points)>1), "True regimes must contain at least two observations")
-
-  ez <- sqrt(2)*sics_gaussian_correlated(T,pz,cfg$rho)
-  e <- sqrt(2)*sics_gaussian_correlated(T,pw,cfg$rho)
-  v <- sqrt(2)*matrix(rnorm(T*rF),T,rF)
-  u <- sqrt(2)*rnorm(T)
-  if (cfg$endogeneity != 0) {
-    rho <- cfg$endogeneity
-    sics_assert(abs(rho)<1, "Innovation correlation must be less than one")
-    u <- rho*v[,1]+sqrt(1-rho^2)*u
-  }
-  if (cfg$scenario == "heavy_tail") u <- sqrt(2/3)*rt(T,df=3)
-  if (cfg$scenario == "heteroskedastic") u <- u*sqrt(0.25+0.75*(ez[,1]^2/2))
-  if (cfg$scenario == "variance_break") u[seq.int(floor(T/2)+1,T)] <- 3*u[seq.int(floor(T/2)+1,T)]
-  if (cfg$scenario == "volatility_episode") {
-    at <- seq.int(floor(.45*T),floor(.55*T)); u[at] <- 4*u[at]
-  }
-  if (cfg$scenario == "outliers") {
-    at <- sample.int(T,max(1L,floor(.01*T))); u[at] <- u[at]+12*sqrt(2)*sample(c(-1,1),length(at),replace=TRUE)
-  }
-  u <- cfg$error_scale*u
-  kappa <- runif(pz,.4,.6)
-  z <- matrix(0,T,pz); previous <- rep(0,pz)
-  for (t in seq_len(T)) { previous <- kappa*previous+ez[t,]; z[t,] <- previous }
-  if (cfg$scenario == "distribution_change") z[seq.int(floor(T/2)+1,T),] <- 3*z[seq.int(floor(T/2)+1,T),]
-  q1 <- q2 <- numeric(pw); q1[c(1,3,5,7)] <- .5; q2[c(2,4,6,8)] <- .5
-  if (cfg$scenario == "dense_cointegration") {
-    orthogonal <- qr.Q(qr(matrix(rnorm(pw*pw),pw,pw)))
-  } else {
-    orthogonal <- qr.Q(qr(cbind(q1,q2,matrix(rnorm(pw*(pw-2)),pw,pw-2))))
-
-    orthogonal[,1] <- q1; orthogonal[,2] <- q2
-  }
-  Q <- orthogonal[,seq.int(pw-rF+1,pw),drop=FALSE]
-  factors <- apply(v,2,cumsum)
-  if (rF==1) factors <- matrix(factors,T,1)
-  w <- factors %*% t(Q)+e
-  X <- cbind(z,w)
-  active_z <- floor(seq_len(4)*pz/5)+1L
-  beta <- matrix(0,p,length(points)-1L)
-  b_odd <- c(1,-.5,.5,1); b_even <- c(.5,1,1,.5)
-  for (regime in seq_len(ncol(beta))) {
-    even <- regime %% 2 == 0
-    beta[active_z,regime] <- b_odd + as.numeric(even)*cfg$jump_scale*(b_even-b_odd)
-    coint_amp <- .75+as.numeric(even)*cfg$jump_scale*.75
-    if (cfg$scenario == "dense_cointegration") {
-      beta[pz+seq_len(pw),regime] <- (2*coint_amp)*(orthogonal[,1]+orthogonal[,2])
-    } else beta[pz+seq_len(8),regime] <- coint_amp
-  }
-  if (cfg$scenario == "sign_reversal") {
-
-    beta[active_z[1],] <- rep(c(1,-1),length.out=ncol(beta))
-  }
-  if (cfg$scenario == "target_constant") beta[active_z[1],] <- 1
-  if (cfg$scenario == "short_regime") {
-    beta[active_z[1],] <- 0
-    beta[active_z[1], min(2,ncol(beta))] <- 1
-  }
-  if (cfg$scenario == "support_change" && ncol(beta)>=2L) {
-    beta[active_z[1],seq(2,ncol(beta),by=2)] <- 0
-    beta[1,seq(2,ncol(beta),by=2)] <- 1
-  }
-  if (cfg$scenario == "surrogate") {
-
-    rho <- cfg$surrogate_rho
-    sics_assert(abs(rho)<1,"Surrogate correlation must be less than one")
-    X[,1] <- rho*X[,active_z[1]]+sqrt(1-rho^2)*sqrt(var(X[,active_z[1]]))*rnorm(T)
-  }
-  beta <- cfg$signal_scale*beta
-  true_path <- matrix(0,T,p); signal <- numeric(T)
-  for (regime in seq_len(ncol(beta))) {
-    at <- seq.int(points[regime],points[regime+1]-1L)
-    true_path[at,] <- matrix(beta[,regime],length(at),p,byrow=TRUE)
-    signal[at] <- drop(X[at,,drop=FALSE] %*% beta[,regime])
-  }
-  mean_path <- numeric(T)
-  if (cfg$scenario == "mean_shift") mean_path[seq.int(floor(T/2)+1,T)] <- 3
-  if (cfg$scenario == "misspecified") signal <- signal+.5*(X[,active_z[1]]^2-mean(X[,active_z[1]]^2))
-  y <- cfg$y_scale*(signal+u+mean_path)
-  true_path <- cfg$y_scale*true_path
-  sics_assert(max(abs(crossprod(Q,beta[pz+seq_len(pw),,drop=FALSE]))) < 1e-7,
-               "DGP failed cointegration constraint")
-  list(y=y,X=X,truth=true_path,breaks=cfg$breaks,
-       support=which(colSums(abs(true_path))>0),Q=Q,
-       intercept=cfg$y_scale*mean_path,configuration=cfg,seed=seed)
+criteria<-function(d,f){
+ y<-d$y;T<-length(y);b<-d$breaks;u<-f$breaks
+ ok<-length(b)==length(u)
+ hd<-if(length(b)&&length(u)){
+  z<-abs(outer(b,u,'-'))
+  max(apply(z,1,min),apply(z,2,min))*100/T
+ }else NA_real_
+ a<-c(CR=100*mean(d$support%in%f$screen),FPCE=100*(f$q==length(b)),PCE=100*ok,HD=hd,Zero=100*(!length(u)))
+ if(is.null(f$beta))return(a)
+ loss<-if(ok)mean(rowSums((f$beta[c(1L,u),,drop=FALSE]-d$truth[c(1L,b),,drop=FALSE])^2))else NA_real_
+ c(a,RMSE=loss,SCR=100*mean(rowSums(f$beta!=0 & d$truth!=0)/pmax(1,rowSums(d$truth!=0))),support.stats(d$truth,f$beta))
 }
-
-scheme_A_table1_jobs <- function() {
-  rows <- list(); cell <- 0L
-  for (T in c(400L,500L,600L)) for (jp in 2:4) for (dgp in 1:3) {
-    cell <- cell+1L
-    rows[[cell]] <- data.frame(id=(cell-1L)*200L+1:200,cell=cell,T=T,jp=jp,dgp=dgp,
-      rep=1:200,seed=731000000L+cell*10000L+1:200)
-  }
-  do.call(rbind,rows)
+measure_A<-function(da){
+ invisible(gc(FALSE))
+ if(file.access("/proc/self/clear_refs",2L)==0)cat("5\n",file="/proc/self/clear_refs")
+ start<-proc.time()
+ f<-fit_A(da)
+ elapsed<-unname((proc.time()-start)[3L])
+ peak<-if(file.exists("/proc/self/status")){
+  a<-grep("^VmHWM:",readLines("/proc/self/status"),value=TRUE)
+  as.numeric(strsplit(trimws(a),"[[:space:]]+")[[1]][2L])/1024
+ }else if(.Platform$OS.type=="windows"){
+  as.numeric(system2("powershell",c("-NoProfile","-Command",shQuote(sprintf("(Get-Process -Id %d).PeakWorkingSet64",Sys.getpid()))),stdout=TRUE))/2^20
+ }else as.numeric(system2("ps",c("-o","rss=","-p",Sys.getpid()),stdout=TRUE))/1024
+ c(criteria(da,f),Runtime=elapsed,Memory=peak)
 }
-
-scheme_A_table1_config <- function(job) {
-  T <- as.integer(job$T); pz <- as.integer(floor((job$jp+1)*T^.45)+1L)
-  rf <- as.integer(floor((job$jp+3)*log(T))+1L); K <- job$dgp+2L
-  sics_config(T=T,pz=pz,pw=pz,rF=rf,breaks=as.integer(floor(T*(1:(K-1))/K)))
-}
-
-scheme_A_generate <- function(configuration, seed, table1_positive_half=FALSE) {
-  dat <- sics_generate(configuration,seed)
-  if (isTRUE(table1_positive_half)) {
-
-    T <- configuration$T; pz <- configuration$pz; K <- length(dat$breaks)+1L
-    target<-floor(2*pz/5)+1L;seg<-findInterval(1:T,dat$breaks)+1L
-    before<-rep(c(-.5,1),length.out=K)[seg];after<-rep(c(.5,1),length.out=K)[seg]
-    stopifnot(identical(as.numeric(dat$truth[,target]),before))
-    dat$y<-dat$y+dat$X[,target]*(after-before);dat$truth[,target]<-after
-  }
-  dat
-}
-
-scheme_A_validate_data <- function(dat) {
-  stopifnot(is.list(dat),is.numeric(dat$y),is.matrix(dat$X),is.numeric(dat$X),
-    is.matrix(dat$truth),is.numeric(dat$truth),length(dat$y)==nrow(dat$X),
-    identical(dim(dat$truth),dim(dat$X)),all(is.finite(c(dat$y,dat$X,dat$truth))))
-  n <- length(dat$y); p <- ncol(dat$X); bp <- dat$breaks
-  stopifnot(is.numeric(bp),all(bp==as.integer(bp)),identical(bp,sort(unique(bp))),
-    all(bp>=2L & bp<=n),is.numeric(dat$support),!anyDuplicated(dat$support),
-    identical(sort(as.integer(dat$support)),as.integer(which(colSums(abs(dat$truth))>0))))
-  pt <- c(1L,bp,n+1L)
-  for(k in seq_len(length(pt)-1L)) {
-    ix <- pt[k]:(pt[k+1L]-1L)
-    if(any(dat$truth[ix,,drop=FALSE] != matrix(dat$truth[pt[k],],length(ix),p,byrow=TRUE)))
-      stop('Truth coefficients must be piecewise constant within the declared true regimes')
-  }
-  invisible(TRUE)
-}
-
-scheme_A_criteria <- function(dat, result) {
-  scheme_A_validate_data(dat)
-  n<-length(dat$y);p<-ncol(dat$X);K<-length(dat$breaks)+1L
-  fit<-result$fit;bp<-fit$breaks;pt<-c(1L,bp,n+1L);truthpt<-c(1L,dat$breaks,n+1L)
-  path<-matrix(0,n,p)
-  for(k in seq_along(fit$regimes)) {
-    r<-fit$regimes[[k]]
-    if(length(r$selected))path[pt[k]:(pt[k+1]-1L),r$selected]<-matrix(r$fit$beta,pt[k+1]-pt[k],length(r$selected),byrow=TRUE)
-  }
-  mse<-mean(rowSums((path-dat$truth)^2));correct<-length(bp)==length(dat$breaks)
-
-  full_err<-if(correct)vapply(seq_along(fit$regimes),function(k) {
-    r<-fit$regimes[[k]];beta<-numeric(p);beta[r$selected]<-r$fit$beta
-    sum((beta-dat$truth[truthpt[k],])^2)
-  },numeric(1))else numeric()
-
-  hd<-if(length(bp)&&length(dat$breaks)){dd<-abs(outer(bp,dat$breaks,'-'));max(apply(dd,1,min),apply(dd,2,min))}else if(!length(bp)&&!length(dat$breaks))0 else Inf
-  list(CR=if(length(dat$support))length(intersect(result$path$selected,dat$support))/length(dat$support)else NA_real_,
-    PCE=correct,HD=hd,HD100=100*hd/n,HD_infinite=is.infinite(hd),
-    full_regime_SSE=if(correct)sum(full_err)else NA_real_,true_regimes=K,
-    path_mse=mse,full_path_RMSE=sqrt(mse),estimated_breaks=bp,true_breaks=dat$breaks,
-    empty_estimate=!length(bp),under=length(bp)<length(dat$breaks),over=length(bp)>length(dat$breaks))
-}
-
-scheme_A_run <- function(dat) {
-  phase <- 'validate'; started <- proc.time()[['elapsed']]
-  ans <- tryCatch({
-    scheme_A_validate_data(dat);phase <- 'fit_A';z<-fit_A(dat)
-    phase <- 'criteria';crit<-scheme_A_criteria(dat,z)
-    list(ok=TRUE,input_sha=digest::digest(list(dat$y,dat$X,dat$truth),algo='sha256'),criteria=crit,result=z)
-  },error=function(e)list(ok=FALSE,phase=phase,error=conditionMessage(e),criteria=list(PCE=FALSE)))
-  ans$elapsed_seconds <- unname(proc.time()[['elapsed']]-started)
-  ans
-}
-
-scheme_A_summarize <- function(records) {
-  stopifnot(is.list(records),length(records)>0L)
-  ok<-records[vapply(records,function(r)isTRUE(r$ok),logical(1))]
-  pick<-function(nm)vapply(ok,function(r)as.numeric(r$criteria[[nm]]),numeric(1))
-  avg<-function(v)if(length(v))mean(v)else NA_real_
-  mcse<-function(v)if(length(v)>1L && all(is.finite(v)))sd(v)/sqrt(length(v))else NA_real_
-  cr<-pick('CR');hd<-pick('HD');hd100<-pick('HD100');m<-pick('path_mse')
-  correct<-pick('PCE')==1
-  full_sse<-pick('full_regime_SSE')[correct]
-  K<-pick('true_regimes')[correct]
-  rmse_den<-sum(K)
-  rmse<-if(rmse_den>0)sqrt(sum(full_sse)/rmse_den)else NA_real_
-  pc<-vapply(records,function(r)as.numeric(isTRUE(r$ok)&&isTRUE(r$criteria$PCE)),numeric(1))
-  finite<-hd100[is.finite(hd100)];ur<-sqrt(avg(m))
-  list(attempts=length(records),returned=length(ok),failures=length(records)-length(ok),
-    CR=avg(cr),CR_percent=100*avg(cr),CR_MCSE=mcse(cr),CR_denominator=length(ok),
-    PCE=avg(pc),PCE_percent=100*avg(pc),PCE_MCSE=mcse(pc),PCE_denominator=length(records),
-    HD=avg(hd),HD100=avg(hd100),HD100_MCSE=mcse(hd100),HD_denominator=length(ok),
-    HD100_finite_mean=avg(finite),HD_finite_n=length(finite),HD_inf=sum(is.infinite(hd)),
-    RMSE=rmse,RMSE_MCSE=if(is.finite(rmse)&&rmse>0)mcse(full_sse/K)/(2*rmse)else NA_real_,
-    RMSE_denominator=rmse_den,
-    URMSE=ur,URMSE_MCSE=if(is.finite(ur)&&ur>0)mcse(m)/(2*ur)else NA_real_,URMSE_denominator=length(ok),
-    full_path_mean_RMSE=avg(sqrt(m)),under=sum(pick('under')),over=sum(pick('over')),
-    empty_estimates=sum(pick('empty_estimate')))
-}
-
-scheme_A_json_safe <- function(x) {
-  if(is.list(x))return(lapply(x,scheme_A_json_safe))
-  if(is.numeric(x)&&any(is.infinite(x))) {
-    z<-as.character(x);z[is.na(x)]<-NA_character_;return(z)
-  }
-  x
+summarize<-function(x){
+ y<-do.call(rbind,x)
+ M<-apply(y,2,mean,na.rm=TRUE)
+ S<-apply(y,2,function(z)sd(z,na.rm=TRUE)/sqrt(sum(is.finite(z))))
+ for(nm in intersect(c('MSE','RMSE'),names(M))){
+  M[nm]<-sqrt(M[nm]);S[nm]<-if(M[nm]>0)S[nm]/(2*M[nm])else NA_real_
+ }
+ names(M)[names(M)=='MSE']<-'URMSE'
+ data.frame(criterion=names(M),mean=unname(M),SE=unname(S),n=unname(colSums(is.finite(y))))
 }

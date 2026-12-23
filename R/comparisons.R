@@ -1,0 +1,11 @@
+ms_fit<-function(y,X){
+ folds<-foldid_vec(nrow(X),10);warn<-character()
+ fit<-withCallingHandlers(glmnet::cv.glmnet(X,y,foldid=folds,standardize=TRUE,intercept=TRUE,penalty.factor=rep(1,ncol(X)),keep=TRUE,parallel=FALSE),warning=function(w){warn<<-c(warn,conditionMessage(w));invokeRestart('muffleWarning')})
+ stopifnot(fit$glmnet.fit$jerr==0L,all(is.finite(fit$cvm)),is.finite(fit$lambda.min))
+ beta<-as.vector(coef(fit,s=fit$lambda.min));stopifnot(length(beta)==ncol(X)+1L,all(is.finite(beta)))
+ list(beta=beta[-1],intercept=beta[1],selected=which(beta[-1]!=0),cv=fit,foldid=folds,warnings=warn)
+}
+slasso<-function(d){
+ n<-length(d$y);fold<-ceiling(seq_len(n)/(n/10));f<-glmnet::cv.glmnet(d$X,d$y,alpha=1,standardize=TRUE,intercept=TRUE,foldid=fold,type.measure='mse',nlambda=100,parallel=FALSE,thresh=1e-16,maxit=10000000L,keep=TRUE)
+ as.numeric(coef(f,s="lambda.min"))[-1]
+}

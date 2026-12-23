@@ -188,10 +188,10 @@ measure_A<-function(da){
 }
 summarize<-function(x){
  y<-do.call(rbind,x)
- M<-apply(y,2,mean,na.rm=TRUE)
- S<-apply(y,2,function(z)sd(z,na.rm=TRUE)/sqrt(sum(is.finite(z))))
+ M<-apply(y,2,function(z)if(any(is.finite(z)))mean(z[is.finite(z)])else NA_real_)
+ S<-apply(y,2,function(z){v<-z[is.finite(z)];if(length(v)>1L)sd(v)/sqrt(length(v))else NA_real_})
  for(nm in intersect(c('MSE','RMSE'),names(M))){
-  M[nm]<-sqrt(M[nm]);S[nm]<-if(M[nm]>0)S[nm]/(2*M[nm])else NA_real_
+  M[nm]<-sqrt(M[nm]);S[nm]<-if(is.finite(M[nm])&&M[nm]>0)S[nm]/(2*M[nm])else NA_real_
  }
  names(M)[names(M)=='MSE']<-'URMSE'
  data.frame(criterion=names(M),mean=unname(M),SE=unname(S),n=unname(colSums(is.finite(y))))

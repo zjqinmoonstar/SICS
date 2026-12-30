@@ -1,3 +1,12 @@
+if(sys.nframe()==0L){
+ if(.Platform$OS.type=="windows"&&Sys.getlocale("LC_CTYPE")=="C")invisible(Sys.setlocale("LC_CTYPE",""))
+ entry<-grep("^--file=",commandArgs(FALSE),value=TRUE)
+ if(length(entry)){
+  script<-sub("^--file=","",entry[1])
+  if(!file.exists(script))script<-gsub("~+~"," ",script,fixed=TRUE)
+  setwd(dirname(normalizePath(script,mustWork=TRUE)))
+ }
+}
 source("R/designs.R")
 source("R/scheme_A.R")
 source("R/refine.R")
@@ -68,6 +77,7 @@ simulate_one<-function(table,g){
  list(A=a[c('CR','PCE','HD','RMSE')])
 }
 simulate_table<-function(table=1L,cell=1L,R=200L){
+ check_packages(table)
  if(table%in%6:11)return(aux_table(table,cell,R))
  nc<-c(27,30,27,rep(0,8),27,4,2,3,7,14,1,5,1,1,1,1,3)
  stopifnot(table%in%c(1:3,12:24),R>0)
@@ -84,11 +94,20 @@ simulate_table<-function(table=1L,cell=1L,R=200L){
 }
 source('R/auxiliary.R')
 if(sys.nframe()==0L){
- args<-as.integer(commandArgs(TRUE))
+ args<-commandArgs(TRUE)
+ if(identical(args,"--check")){
+  check_packages(0:24)
+  run_empirical("--check")
+  load_search()
+  lb_compile()
+  cat("OK\n")
+  quit(save="no")
+ }
+ args<-as.integer(args)
  defaults<-c(1L,1L,200L)
  defaults[seq_along(args)]<-args
  if(defaults[1]%in%c(4,5)){
-  status<-system2(Sys.getenv("PYTHON","python"),c("-B","empirical/run_tables45.py"))
-  stopifnot(status==0)
+  check_packages(defaults[1])
+  run_empirical()
  }else if(defaults[1]==0L){print(benchmark(defaults[3]))}else print(simulate_table(defaults[1],defaults[2],defaults[3]),row.names=FALSE,max=1e6)
 }

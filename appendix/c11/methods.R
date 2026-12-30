@@ -389,8 +389,10 @@ bp_fit <- function(d, screen) {
 }
 
 fusion<-function(d){
+ if(!exists("python_command",mode="function"))source("R/auxiliary.R",local=TRUE)
  input<-jsonlite::toJSON(cbind(d$y,1,d$X),digits=NA)
- ret<-system2(Sys.getenv("PYTHON","python"),c("-B","appendix/c11/fusion.py"),input=input,stdout=TRUE)
+ ret<-system2(python_command("numpy"),c("-B","appendix/c11/fusion.py"),input=input,stdout=TRUE)
+ if(!is.null(attr(ret,"status")))stop("Fusion exited with status ",attr(ret,"status"),call.=FALSE)
  jsonlite::fromJSON(paste(ret,collapse=""))
 }
 compare18<-function(d,f){

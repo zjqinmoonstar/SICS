@@ -80,9 +80,57 @@ benchmark<-function(B=200L){
   system.time(vapply(1:90,function(j)cancor(d$X[,-j],matrix(d$y,ncol=1))$cor[1]^2,numeric(1)))[["elapsed"]]
  }))
 }
+python_command<-local({
+ cache<-new.env(parent=emptyenv())
+ function(packages){
+  override<-Sys.getenv("PYTHON")
+  key<-paste(c(override,Sys.getenv("PATH"),packages),collapse="|")
+  if(!is.null(cache[[key]]))return(cache[[key]])
+  candidates<-if(nzchar(override))override else c("python","python3")
+  paths<-unique(unname(Sys.which(candidates)))
+  paths<-paths[nzchar(paths)]
+  if(!length(paths))stop("Python 3 not found. Set PYTHON to its executable.",call.=FALSE)
+  probe<-paste0("import sys; assert sys.version_info.major == 3; import ",paste(packages,collapse=","))
+  for(exe in paths){
+   status<-tryCatch(system2(exe,c("-B","-c",shQuote(probe)),stdout=FALSE,stderr=FALSE),error=function(e)1L)
+   if(isTRUE(status==0L)){
+    cache[[key]]<-exe
+    return(exe)
+   }
+  }
+  stop("Check PYTHON and run ",shQuote(paths[1])," -m pip install ",paste(packages,collapse=" "),call.=FALSE)
+ }
+})
+
+check_packages<-function(tables){
+ needs<-list(MASS=c(2,4,5),gglasso=c(2,4,5,18),glmnet=c(3,4,5,18,19),
+             jsonlite=c(4,5,17,18),digest=c(4,5),strucchange=18,Rcpp=18,RcppArmadillo=18)
+ required<-names(needs)[vapply(needs,function(x)any(tables%in%x),logical(1))]
+ missing<-required[!vapply(required,requireNamespace,logical(1),quietly=TRUE)]
+ if(length(missing))stop("Missing R packages. Run install.packages(c(",
+                         paste(shQuote(missing,type="sh"),collapse=", "),")) in R.",call.=FALSE)
+ if(18%in%tables)python_command("numpy")
+ invisible(NULL)
+}
+
+run_empirical<-function(args=character()){
+ modules<-c("numpy","pandas")
+ if(!identical(args,"panel"))modules<-c(modules,"scipy")
+ if(identical(args,"--check"))modules<-c(modules,"matplotlib")
+ python<-python_command(modules)
+ prev<-Sys.getenv("RSCRIPT",unset=NA_character_)
+ if(is.na(prev)||!nzchar(prev)){
+  on.exit(if(is.na(prev))Sys.unsetenv("RSCRIPT") else Sys.setenv(RSCRIPT=prev))
+  Sys.setenv(RSCRIPT=file.path(R.home("bin"),if(.Platform$OS.type=="windows")"Rscript.exe" else "Rscript"))
+ }
+ status<-system2(python,c("-B","empirical/run_tables45.py",args))
+ if(status!=0L)stop("Python exited with status ",status,call.=FALSE)
+ invisible(NULL)
+}
+
 aux_table<-function(table,cell,R){
  if(table%in%6:8){
-  stopifnot(system2(Sys.getenv('PYTHON','python'),c('-B','empirical/run_tables45.py','panel'))==0)
+  run_empirical("panel")
   return(invisible(NULL))
  }
  groups<-if(cell==0L)seq_len(c(8L,1L,4L)[table-8L])else cell

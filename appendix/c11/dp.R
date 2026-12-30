@@ -2,9 +2,14 @@ lb_protocol<-function()list(delta=.1,lambda_grid=c((1+10*(0:199))/1000,2),k_grid
 lb_compile<-function(){
  if(exists("lb_audit_cpp",mode="function"))return(invisible(NULL))
  stopifnot(requireNamespace("RcppArmadillo",quietly=TRUE))
- flags<-Sys.getenv("PKG_CPPFLAGS")
- on.exit(Sys.setenv(PKG_CPPFLAGS=flags))
- Sys.setenv(PKG_CPPFLAGS=paste(flags,paste0("-I",shQuote(system.file("include",package="RcppArmadillo")))))
+ saved<-Sys.getenv(c("PKG_CPPFLAGS","PKG_LIBS"),unset=NA_character_)
+ on.exit({
+  Sys.unsetenv(names(saved)[is.na(saved)])
+  if(any(!is.na(saved)))do.call(Sys.setenv,as.list(saved[!is.na(saved)]))
+ },add=TRUE)
+ include<-system.file("include",package="RcppArmadillo",mustWork=TRUE)
+ Sys.setenv(PKG_CPPFLAGS=paste(Sys.getenv("PKG_CPPFLAGS"),paste0("-I",shQuote(include))),
+            PKG_LIBS=paste(Sys.getenv("PKG_LIBS"),"$(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)"))
  Rcpp::sourceCpp("appendix/c11/dp.cpp",env=environment(lb_compile))
 }
 lb_assert_data <- function(y,X) {

@@ -67,10 +67,10 @@
   {
     "scenario": "weak_coefficients",
     "T": 600,
-    "weak_scale": 0.7833333333333333,
+    "weak_scale": 0.85,
     "rho": 0.3888888888888889,
     "crossrho": 0.15,
-    "coefficient_multiplier": 1.1111111111111112
+    "coefficient_multiplier": 1.0222222222222221
   },
   {
     "scenario": "weak_breaks",

@@ -14,7 +14,7 @@ design<-function(table,g){
  if(table==3)return(data_study(g+30L))
  if(table==13)return(c06_generate(c(0,.3,.6,.9)[g]))
  if(table==14)return(m14_generate(c(500L,600L)[g]))
- if(table==15)return(sics_generate(sics_config(T=500L,pz=30L,pw=30L,rF=6L,y_scale=c(.6,.8,1)[g]),odd=-.5))
+ if(table==15)return(sics_generate(sics_config(T=500L,pz=30L,pw=30L,rF=6L,y_scale=c(.6,.8,1)[g]),odd=.5))
  if(table==16)return(m13_generate(m13_config()$scenarios[g]))
  if(table==17)return(generate16(jsonlite::fromJSON("appendix/c10/designs.json",simplifyVector=FALSE)[[g]]))
  if(table==18)return(design18())
